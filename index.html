@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NSDL PAN PORTAL | Independent Service Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--navy:#172554;--blue:#1769d2;--orange:#f59e0b;--bg:#f4f7fb;--ink:#182235;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(110deg,#123b83,#1677db);color:white;padding:15px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5;box-shadow:0 3px 14px #0b2d5b30}
+.brand{font-weight:800;letter-spacing:.4px}.brand small{display:block;font-weight:500;font-size:10px;opacity:.8;letter-spacing:1.5px}
+header button,.btn{border:0;border-radius:10px;background:var(--orange);color:#241500;padding:11px 17px;font-weight:700;cursor:pointer}
+.wrap{max-width:1150px;margin:auto;padding:24px 16px 55px}.notice{background:#fff7e6;border:1px solid #f5d38c;color:#704b00;border-radius:12px;padding:12px 15px;font-size:12px;line-height:1.6;margin-bottom:20px}
+.hero{text-align:center;padding:22px 8px 28px}.hero h1{font-size:clamp(25px,4vw,38px);margin:0 0 9px;color:#2c1b0b}.hero p{color:var(--muted);margin:0}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:970px;margin:0 auto 35px}
+.plan{background:white;border:1px solid #e7eaf0;border-radius:20px;overflow:hidden;box-shadow:0 8px 24px #1c31500c}
+.plan.featured{border:2px solid #f4a000;transform:translateY(-5px)}
+.planhead{padding:22px 22px 18px;border-bottom:1px solid #edf0f4}.featured .planhead{background:#421c05;color:white}
+.planhead .symbol{font-size:22px}.planhead h3{margin:12px 0 8px;font-size:17px}.price{font-size:32px;font-weight:800}.life{font-size:10px;letter-spacing:1.6px;color:#b46a1c;font-weight:800;margin-top:5px}
+.features{padding:17px 22px 21px;list-style:none;margin:0;min-height:220px}.features li{font-size:12px;color:#475569;padding:7px 0}.features li:before{content:"✓";color:#c17a2d;font-weight:800;margin-right:9px}
+.plan .btn{width:calc(100% - 44px);margin:0 22px 20px;background:white;border:1px solid #e2e8f0;color:#30271e}.featured .btn{background:#f59e0b;border:0;color:#2d1b00}
+.panel{background:white;border:1px solid #e6ebf2;border-radius:17px;padding:22px;margin:18px 0;box-shadow:0 5px 18px #1c315008}
+.panel h2{font-size:19px;margin:0 0 17px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field label{display:block;font-size:12px;font-weight:700;margin:0 0 6px}.field input,.field select{width:100%;padding:12px;border:1px solid #dbe2ec;border-radius:10px;font:inherit;font-size:13px;outline-color:#5b9ce9}
+.field.full{grid-column:1/-1}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px}
+.payrow{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.qr{width:170px;height:170px;border:1px dashed #cbd5e1;border-radius:12px;display:grid;place-items:center;padding:10px;background:white}.qr img{max-width:100%}
+.status{font-size:12px;padding:10px 12px;border-radius:9px;background:#f1f5f9;color:#334155;margin-top:12px}
+.dashboard{display:none}.topstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#f5f8ff;border-radius:12px;padding:15px}.stat b{display:block;font-size:20px;color:#174b9c}.stat span{font-size:11px;color:var(--muted)}
+.group{margin-top:20px}.group h3{font-size:15px;color:#1456a5;margin-bottom:12px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile{border:1px solid #dce6f5;border-radius:12px;padding:14px;background:linear-gradient(135deg,#f5fbff,#eef4ff);font-size:12px;font-weight:700;min-height:64px}.tile small{display:block;color:#64748b;font-weight:400;margin-top:5px}
+footer{text-align:center;padding:20px;background:#263445;color:#e2e8f0;font-size:11px}
+.hidden{display:none!important}
+@media(max-width:760px){.plans{grid-template-columns:1fr;max-width:430px}.plan.featured{transform:none}.features{min-height:0}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.tiles{grid-template-columns:repeat(2,1fr)}.topstats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">NSDL PAN PORTAL<small>INDEPENDENT DIGITAL SERVICE PORTAL</small></div><button onclick="document.getElementById('register').scrollIntoView({behavior:'smooth'})">Register Now</button></header>
+<main class="wrap">
+<div class="notice"><b>Important:</b> This is an independent service portal prototype and is not the official NSDL/Protean or government website. PAN/Aadhaar services require authorized provider/API access. Do not enter real Aadhaar/PAN details in this demo.</div>
+<section id="plansSection">
+<div class="hero"><h1>Choose the plan that suits you</h1><p>One-time registration fee · Lifetime plan validity</p></div>
+<div class="plans">
+<article class="plan"><div class="planhead"><div class="symbol">👤</div><h3>Retailer</h3><div class="price">₹99</div><div class="life">LIFETIME</div></div><ul class="features"><li>PAN Apply Service</li><li>Instant Coupon / Wallet</li><li>Fast ePAN</li><li>Failed transaction support</li><li>Commission reports</li><li>Online wallet load</li></ul><button class="btn" onclick="choose('Retailer',99)">Register as Retailer</button></article>
+<article class="plan featured"><div class="planhead"><div class="symbol">👥</div><h3>Distributor · Most Popular</h3><div class="price">₹199</div><div class="life">LIFETIME</div></div><ul class="features"><li>Unlimited retailers (subject to policy)</li><li>PAN Apply Service</li><li>Instant Coupon / Wallet</li><li>Fast ePAN</li><li>Failed transaction support</li><li>Commission reports</li><li>Online wallet load</li></ul><button class="btn" onclick="choose('Distributor',199)">Register as Distributor</button></article>
+<article class="plan"><div class="planhead"><div class="symbol">🚀</div><h3>Super Distributor</h3><div class="price">₹299</div><div class="life">LIFETIME</div></div><ul class="features"><li>Create Distributor / Retailer</li><li>PAN Apply Service</li><li>Instant Coupon / Wallet</li><li>Fast ePAN</li><li>Failed transaction support</li><li>Commission reports</li><li>Online wallet load</li></ul><button class="btn" onclick="choose('Super Distributor',299)">Register as Super Distributor</button></article>
+</div>
+</section>
+<section class="panel" id="register">
+<h2>Partner Registration</h2>
+<form id="regForm"><div class="formgrid">
+<div class="field"><label>Full Name *</label><input id="name" required autocomplete="name" placeholder="Enter full name"></div>
+<div class="field"><label>Mobile Number *</label><input id="mobile" required inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile"></div>
+<div class="field"><label>Email / Gmail ID *</label><input id="email" type="email" required placeholder="name@gmail.com"></div>
+<div class="field"><label>Create Password *</label><input id="password" type="password" minlength="8" required placeholder="Minimum 8 characters"></div>
+<div class="field"><label>Aadhaar Number *</label><input id="aadhaar" inputmode="numeric" maxlength="12" required placeholder="12-digit Aadhaar"></div>
+<div class="field"><label>PAN Number *</label><input id="pan" maxlength="10" required placeholder="ABCDE1234F" style="text-transform:uppercase"></div>
+<div class="field"><label>Selected Plan *</label><select id="plan" required><option value="">Choose plan</option><option value="Retailer">Retailer - ₹99</option><option value="Distributor">Distributor - ₹199</option><option value="Super Distributor">Super Distributor - ₹299</option></select></div>
+<div class="field"><label>Registration Amount</label><input id="amount" readonly placeholder="Select a plan"></div>
+<div class="field full"><label><input type="checkbox" id="consent" required style="width:auto"> I agree to the privacy policy and authorize verification through approved providers.</label><div class="hint">Demo safety: this sample validates the format in your browser but does not send or save raw Aadhaar/PAN numbers. Add a compliant KYC provider before collecting real identity data.</div></div>
+</div><div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Continue to Payment</button><button type="button" class="btn" style="background:#e8eef7" onclick="document.getElementById('regForm').reset();selectedPlan='';selectedAmount=0">Reset</button></div></form>
+<div id="paymentBox" class="panel hidden"><h2>Complete Registration Payment</h2><div class="payrow"><div><div id="qr" class="qr"><span class="hint">QR will appear here</span></div><div class="hint">Scan using any UPI app. QR payment needs server-side payment confirmation.</div></div><div style="flex:1;min-width:220px"><b id="paySummary">Selected plan</b><p class="hint">For live automatic activation, configure Razorpay keys and webhook on the server. Never activate an account from a browser-only “I paid” button.</p><button class="btn" id="payBtn" type="button">Pay securely with Razorpay</button><div class="status" id="payStatus">Status: Payment Pending. Account is not active.</div></div></div></div>
+</section>
+<section class="panel dashboard" id="dashboard">
+<h2>Partner Dashboard</h2><div class="topstats"><div class="stat"><b id="dashRole">Retailer</b><span>Account Type</span></div><div class="stat"><b id="dashStatus">ACTIVE</b><span>Account Status</span></div><div class="stat"><b>₹0.00</b><span>Wallet Balance (demo)</span></div></div>
+<div class="group"><h3>Services · PAN & Wallet</h3><div class="tiles">
+<div class="tile">NSDL e-KYC PAN<small>New / Correction · API required</small></div><div class="tile">NSDL e-Sign PAN<small>Photo & Sign · API required</small></div><div class="tile">UTI PSA Wallet Load<small>Authorized partner required</small></div><div class="tile">Smart NSDL PAN<small>Without OTP · provider access</small></div><div class="tile">Offline PAN (UTI)<small>Application workflow</small></div><div class="tile">Smart UTI PAN<small>Provider access required</small></div><div class="tile">Find PAN<small>Authorized lookup required</small></div><div class="tile">PAN Details Check<small>Name / DOB validation</small></div><div class="tile">Vehicle Insurance<small>Insurance partner API</small></div><div class="tile">Add Money<small>Payment gateway required</small></div></div></div>
+<div class="group"><h3>Reports</h3><div class="tiles"><div class="tile">My Profits<small>Commission report</small></div><div class="tile">Offline PAN History<small>Application records</small></div><div class="tile">Smart NSDL History<small>Application records</small></div><div class="tile">Smart UTI History<small>Application records</small></div><div class="tile">UTI Coupon History<small>Coupon purchase records</small></div><div class="tile">Complaints History<small>Support tickets</small></div></div></div>
+<div class="group"><h3>Tools & Support</h3><div class="tiles"><div class="tile">PAN Tools<small>Photo crop / track e-PAN</small></div><div class="tile">Training<small>Video tutorials</small></div><div class="tile">Raise Complaint<small>Support / help desk</small></div></div></div>
+</section>
+</main><footer>NSDL PAN PORTAL · Independent service portal prototype · Not affiliated with NSDL/Protean or any government authority</footer>
+<script>
+let selectedPlan='',selectedAmount=0,registrationId=null;
+const prices={'Retailer':99,'Distributor':199,'Super Distributor':299};
+function choose(p,a){selectedPlan=p;selectedAmount=a;document.getElementById('plan').value=p;document.getElementById('amount').value='₹'+a;document.getElementById('register').scrollIntoView({behavior:'smooth'});}
+document.getElementById('plan').addEventListener('change',e=>{selectedPlan=e.target.value;selectedAmount=prices[selectedPlan]||0;document.getElementById('amount').value=selectedAmount?'₹'+selectedAmount:'';});
+document.getElementById('aadhaar').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,12));
+document.getElementById('mobile').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,10));
+document.getElementById('pan').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10));
+function makeDemoQR(){
+ const qr=document.getElementById('qr');qr.innerHTML='';
+ // Configure your own UPI ID in this demo string. A static UPI QR is NOT proof of payment.
+ const upi='YOUR_UPI_ID@bank';const uri=`upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent('NSDL PAN PORTAL')}&am=${selectedAmount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(selectedPlan+' registration')}`;
+ if(window.QRCode)new QRCode(qr,{text:uri,width:145,height:145});
+ else qr.innerHTML='<span class="hint">QR library unavailable</span>';
+}
+document.getElementById('regForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const aadhaar=document.getElementById('aadhaar').value,pan=document.getElementById('pan').value;
+ if(!selectedPlan||!selectedAmount){alert('Please select a plan.');return;}
+ if(!/^\d{12}$/.test(aadhaar)){alert('Enter a valid 12-digit Aadhaar format.');return;}
+ if(!/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)){alert('Enter PAN in ABCDE1234F format.');return;}
+ if(!document.getElementById('consent').checked)return;
+ // Raw Aadhaar/PAN are deliberately not transmitted or persisted by this starter.
+ const payload={name:document.getElementById('name').value,mobile:document.getElementById('mobile').value,email:document.getElementById('email').value,password:document.getElementById('password').value,plan:selectedPlan,amount:selectedAmount,aadhaarLast4:aadhaar.slice(-4),panMasked:pan.slice(0,2)+'*****'+pan.slice(-2)};
+ try{
+  const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  if(!r.ok)throw new Error((await r.json()).error||'Server setup required');
+  const data=await r.json();registrationId=data.registrationId;
+ }catch(err){registrationId='DEMO-'+Date.now();document.getElementById('payStatus').textContent='Demo preview only: backend not connected. No account created or activated.';}
+ document.getElementById('paymentBox').classList.remove('hidden');document.getElementById('paySummary').textContent=selectedPlan+' registration · ₹'+selectedAmount;makeDemoQR();
+});
+document.getElementById('payBtn').addEventListener('click',async()=>{
+ const status=document.getElementById('payStatus');status.textContent='Status: Creating secure payment order…';
+ try{
+  const r=await fetch('/api/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({registrationId,amount:selectedAmount})});
+  if(!r.ok)throw new Error('Payment server not configured');
+  const order=await r.json();
+  const options={key:order.keyId,amount:order.amount,currency:'INR',name:'NSDL PAN PORTAL',description:selectedPlan+' registration',order_id:order.orderId,
+   handler:async response=>{const vr=await fetch('/api/verify-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...response,registrationId})});const result=await vr.json();status.textContent=result.activated?'Payment verified. Account activated.':'Payment received but awaiting server verification.';if(result.activated)showDashboard();},
+   prefill:{name:document.getElementById('name').value,email:document.getElementById('email').value,contact:document.getElementById('mobile').value},
+   theme:{color:'#1769d2'}};
+  new Razorpay(options).open();
+ }catch(err){status.textContent='Payment Pending: '+err.message+'. Configure backend and Razorpay keys first. Static QR scan alone never activates an account.';}
+});
+function showDashboard(){document.getElementById('dashboard').style.display='block';document.getElementById('dashRole').textContent=selectedPlan;document.getElementById('dashboard').scrollIntoView({behavior:'smooth'});}
+</script></body></html>
