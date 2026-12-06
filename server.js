@@ -11,7 +11,8 @@ const app = express();
 app.disable('x-powered-by');
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 40, standardHeaders: 'draft-7', legacyHeaders: false }));
-
+const kycRoutes = require("./kyc-routes");
+app.use("/api/kyc", kycRoutes);
 const plans = Object.freeze({ Retailer: 99, Distributor: 199, 'Super Distributor': 299 });
 const pool = process.env.DATABASE_URL ? new Pool({
   connectionString: process.env.DATABASE_URL,
