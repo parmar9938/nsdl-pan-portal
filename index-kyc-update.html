@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NSDL PAN PORTAL | Independent Service Portal</title>
+<meta name="description" content="Independent partner registration portal. Not affiliated with NSDL/Protean or any government authority.">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+:root{--navy:#172554;--blue:#1769d2;--orange:#f59e0b;--bg:#fff7f0;--ink:#241b14;--muted:#667085;--line:#e8e2db}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink)}header{background:linear-gradient(110deg,#123b83,#1677db);color:#fff;padding:14px max(16px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}.brand{font-weight:850;letter-spacing:.3px}.brand small{display:block;font-size:10px;letter-spacing:1.4px;opacity:.85}.btn{border:0;border-radius:11px;background:var(--orange);color:#2c1a00;padding:12px 18px;font-weight:750;cursor:pointer}.wrap{max-width:1120px;margin:auto;padding:22px 15px 50px}.notice{background:#fff2d8;border:1px solid #f2d08c;color:#704b00;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.6}.hero{text-align:center;padding:25px 8px}.hero h1{font-size:clamp(26px,5vw,38px);margin:0 0 8px}.hero p{color:var(--muted);margin:0}.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;max-width:970px;margin:0 auto 28px}.plan,.panel{background:#fff;border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:0 7px 24px #25170a0b}.plan.featured{border:2px solid #efa000}.plan.selected{outline:3px solid #1769d2;outline-offset:2px}.plan.selected .planhead{background:#eaf3ff;color:#172554}.planhead{padding:21px;border-bottom:1px solid #eee}.featured .planhead{background:#421c05;color:white}.planhead h3{margin:10px 0}.price{font-size:32px;font-weight:850}.life{font-size:10px;letter-spacing:1.5px;color:#b46a1c;font-weight:800}.features{padding:15px 22px;list-style:none;margin:0;min-height:205px}.features li{font-size:12px;color:#475569;padding:6px 0}.features li:before{content:'✓';color:#c17a2d;font-weight:900;margin-right:9px}.plan .btn{display:block;width:calc(100% - 42px);margin:0 21px 19px;background:#fff;border:1px solid #ddd;color:#30271e}.featured .btn{background:var(--orange);border:0}.panel{padding:21px;margin:18px 0}.panel h2{font-size:19px;margin:0 0 15px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field label{display:block;font-size:12px;font-weight:750;margin-bottom:6px}.field input,.field select{width:100%;padding:12px;border:1px solid #d7dee8;border-radius:10px;font:inherit;font-size:14px}.full{grid-column:1/-1}.hint{font-size:11px;color:var(--muted);line-height:1.55;margin-top:6px}.status{font-size:13px;padding:12px;border-radius:10px;background:#f1f5f9;margin-top:13px;line-height:1.5}.hidden{display:none!important}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile{border:1px solid #dce6f5;border-radius:12px;padding:14px;background:linear-gradient(135deg,#f5fbff,#eef4ff);font-size:12px;font-weight:750}.tile small{display:block;color:#64748b;font-weight:400;margin-top:5px}footer{text-align:center;padding:20px;background:#263445;color:#e2e8f0;font-size:11px}@media(max-width:760px){.plans{grid-template-columns:1fr;max-width:440px}.features{min-height:0}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.tiles{grid-template-columns:repeat(2,1fr)}}
+
+.kyc-panel{margin-top:16px;padding:18px;background:#f8fbff;border:1px solid #cbdcf2;border-radius:14px}
+.kyc-panel h3{margin:0 0 8px;font-size:17px}.kyc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.kyc-item{padding:12px;border:1px solid #dce6f5;border-radius:10px;background:#fff;font-size:13px}.kyc-item strong{display:block;margin-bottom:5px}.kyc-state{font-size:12px;color:#9a5b00}.kyc-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.kyc-actions button:disabled{opacity:.5;cursor:not-allowed}.kyc-message{font-size:12px;line-height:1.55;margin-top:10px;padding:11px;border-radius:9px;background:#fff7e6;color:#704b00;overflow-wrap:anywhere}
+@media(max-width:760px){.kyc-grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="brand">NSDL PAN PORTAL<small>INDEPENDENT SERVICE PORTAL · NOT OFFICIAL</small></div><button class="btn" onclick="document.getElementById('register').scrollIntoView({behavior:'smooth'})">Register Now</button></header>
+<main class="wrap">
+<div class="notice"><b>Important:</b> This is an independent service portal prototype. It is not affiliated with NSDL/Protean, UTIITSL, or any government authority. PAN, Aadhaar, insurance and wallet services will work only after valid authorization and approved provider integrations. Do not enter Aadhaar or PAN numbers here: compliant KYC must be completed through an approved provider.</div>
+<section><div class="hero"><h1>Choose the plan that suits you</h1><p>One-time registration fee · Lifetime plan validity</p></div>
+<div class="plans">
+<article class="plan" id="card-retailer"><div class="planhead"><div>👤</div><h3>Retailer</h3><div class="price">₹99</div><div class="life">LIFETIME</div></div><ul class="features"><li>PAN service access after provider integration</li><li>Wallet / coupon features</li><li>Application status tools</li><li>Commission reports</li><li>Support desk</li></ul><button class="btn" onclick="choose('Retailer')">Register as Retailer</button></article>
+<article class="plan featured" id="card-distributor"><div class="planhead"><div>👥</div><h3>Distributor · Most Popular</h3><div class="price">₹199</div><div class="life">LIFETIME</div></div><ul class="features"><li>Retailer management (after activation)</li><li>PAN service access after provider integration</li><li>Wallet / coupon features</li><li>Application status tools</li><li>Commission reports and support</li></ul><button class="btn" onclick="choose('Distributor')">Register as Distributor</button></article>
+<article class="plan" id="card-super-distributor"><div class="planhead"><div>🚀</div><h3>Super Distributor</h3><div class="price">₹299</div><div class="life">LIFETIME</div></div><ul class="features"><li>Distributor / retailer management</li><li>PAN service access after provider integration</li><li>Wallet / coupon features</li><li>Application status tools</li><li>Commission reports and support</li></ul><button class="btn" onclick="choose('Super Distributor')">Register as Super Distributor</button></article>
+</div></section>
+<section class="panel" id="register"><h2>Partner Registration</h2><form id="regForm"><div class="formgrid">
+<div class="field"><label>Full Name *</label><input id="fullName" required minlength="2" maxlength="120" autocomplete="name" placeholder="Enter full name"></div>
+<div class="field"><label>Mobile Number *</label><input id="mobile" required inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile"></div>
+<div class="field"><label>Email / Gmail ID *</label><input id="email" type="email" required maxlength="254" placeholder="name@gmail.com"></div>
+<div class="field"><label>Selected Plan *</label><select id="plan" required><option value="">Choose plan</option><option value="Retailer">Retailer</option><option value="Distributor">Distributor</option><option value="Super Distributor">Super Distributor</option></select></div>
+<div class="field"><label>Registration Amount</label><input id="amount" readonly placeholder="Select a plan"></div>
+<div class="field full"><label><input type="checkbox" id="consent" required style="width:auto"> I agree to the Terms, Privacy Policy and Refund Policy.</label><div class="hint">This registration form does not collect or store full Aadhaar/PAN numbers. KYC must be handled through an authorized, compliant provider integration.</div></div>
+</div><div style="margin-top:17px"><button class="btn" type="submit">Continue to Secure Payment</button></div></form>
+
+<div id="kycBox" class="kyc-panel hidden" aria-live="polite">
+  <h3>Identity Verification (KYC)</h3>
+  <p class="hint">Complete identity verification through an authorized provider. This portal does not collect Aadhaar/PAN numbers, OTPs, or identity-document images.</p>
+  <div class="kyc-grid">
+    <div class="kyc-item"><strong>Aadhaar Verification</strong><span class="kyc-state" id="aadhaarKycState">Provider not connected</span></div>
+    <div class="kyc-item"><strong>PAN Verification</strong><span class="kyc-state" id="panKycState">Provider not connected</span></div>
+  </div>
+  <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5"><input id="kycConsent" type="checkbox" style="width:auto;margin-top:2px"> I consent to create a KYC request and understand that no identity verification is performed until an authorized provider is connected.</label>
+  <div class="kyc-actions">
+    <button class="btn" id="startKycBtn" type="button">Create KYC Request</button>
+    <button class="btn" id="checkKycBtn" type="button" disabled>Check KYC Status</button>
+  </div>
+  <div id="kycMessage" class="kyc-message">KYC is not yet verified. Payment and account activation remain locked.</div>
+</div>
+<div id="paymentBox" class="hidden"><div class="status" id="payStatus">Registration saved. Payment pending; your account is not active.</div><button class="btn" id="payBtn" type="button" style="margin-top:12px">Pay securely with Razorpay</button><p class="hint">Razorpay Checkout provides available payment methods, including UPI where enabled. Never treat a static QR screenshot as proof of payment.</p></div>
+</section>
+<section class="panel"><h2>Portal Services & Support</h2><div class="tiles"><div class="tile">PAN Apply<small>Authorized API required</small></div><div class="tile">PAN Correction<small>Authorized API required</small></div><div class="tile">Find PAN<small>Authorized lookup required</small></div><div class="tile">PAN Status<small>Provider integration required</small></div><div class="tile">Wallet / Add Money<small>Payment & ledger integration required</small></div><div class="tile">Reports<small>Available after secure login module</small></div><div class="tile">Training<small>Help and tutorials</small></div><div class="tile">Raise Complaint<small>Support workflow required</small></div><div class="tile">Insurance<small>Licensed partner integration required</small></div></div></section>
+</main><footer>NSDL PAN PORTAL · Independent service portal · Not affiliated with NSDL/Protean, UTIITSL or any government authority</footer>
+<script>
+const prices={Retailer:99,Distributor:199,'Super Distributor':299};
+let selectedRegistration=null;
+let selectedKycRequest=null;
+function syncPlan(plan){
+  const select=document.getElementById('plan');
+  const amount=document.getElementById('amount');
+  select.value=prices[plan]?plan:'';
+  amount.value=prices[plan]?'₹'+prices[plan]:'';
+  document.querySelectorAll('.plan').forEach(card=>card.classList.remove('selected'));
+  const ids={Retailer:'card-retailer',Distributor:'card-distributor','Super Distributor':'card-super-distributor'};
+  if(ids[plan]) document.getElementById(ids[plan]).classList.add('selected');
+}
+function choose(plan){syncPlan(plan);document.getElementById('register').scrollIntoView({behavior:'smooth'});}
+document.getElementById('plan').addEventListener('change',e=>syncPlan(e.target.value));
+syncPlan('');
+document.getElementById('mobile').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,10));
+
+// Show the live integration state. Presence of environment variables alone does not prove KYC works.
+(async()=>{
+  try{
+    const r=await fetch('/api/kyc/provider-status');
+    const d=await r.json();
+    const msg=document.getElementById('kycMessage');
+    if(!r.ok || !d.configured){
+      msg.textContent='KYC provider is not connected. Aadhaar/PAN verification is unavailable. Payment and activation stay locked.';
+    }else{
+      msg.textContent='Provider settings are present, but provider-specific verification must be implemented and tested before KYC can be approved. Payment stays locked until the server confirms VERIFIED.';
+    }
+  }catch(_){
+    document.getElementById('kycMessage').textContent='Could not check KYC provider status. Payment and activation stay locked.';
+  }
+})();
+
+document.getElementById('regForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const plan=document.getElementById('plan').value;
+  if(!prices[plan])return;
+  const status=document.getElementById('payStatus');
+  status.textContent='Saving registration…';
+  try{
+    const response=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:document.getElementById('fullName').value,mobile:document.getElementById('mobile').value,email:document.getElementById('email').value,plan})});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'Registration failed');
+    selectedRegistration=data.registrationId;
+    document.getElementById('paymentBox').classList.add('hidden');
+    document.getElementById('kycBox').classList.remove('hidden');
+    document.getElementById('kycMessage').textContent='Registration saved. Create a KYC request below. No Aadhaar/PAN verification has happened yet; payment is locked.';
+    document.getElementById('kycBox').scrollIntoView({behavior:'smooth'});
+  }catch(err){status.textContent=err.message;}
+});
+
+document.getElementById('startKycBtn').addEventListener('click',async()=>{
+  const message=document.getElementById('kycMessage');
+  if(!selectedRegistration){message.textContent='Please complete the partner registration form first.';return;}
+  if(!document.getElementById('kycConsent').checked){message.textContent='Please provide KYC request consent first.';return;}
+  message.textContent='Creating KYC request…';
+  try{
+    const r=await fetch('/api/kyc/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:document.getElementById('fullName').value.trim(),mobile:document.getElementById('mobile').value.trim(),email:document.getElementById('email').value.trim(),consent:true})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.message||'Could not create KYC request.');
+    selectedKycRequest=d.applicationId;
+    document.getElementById('checkKycBtn').disabled=false;
+    message.textContent=(d.message||'KYC request created.')+' Reference: '+selectedKycRequest+'. Status: '+d.status+'. Payment remains locked until the server confirms successful provider verification.';
+    document.getElementById('aadhaarKycState').textContent='Pending — provider not connected';
+    document.getElementById('panKycState').textContent='Pending — provider not connected';
+  }catch(err){message.textContent=err.message;}
+});
+
+document.getElementById('checkKycBtn').addEventListener('click',async()=>{
+  const message=document.getElementById('kycMessage');
+  if(!selectedKycRequest){message.textContent='Create a KYC request first.';return;}
+  message.textContent='Checking KYC status…';
+  try{
+    const r=await fetch('/api/kyc/status/'+encodeURIComponent(selectedKycRequest));
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.message||'Could not check KYC status.');
+    const verified=d.status==='VERIFIED'||d.status==='KYC_VERIFIED';
+    if(verified){
+      message.textContent='KYC verified by provider. You may continue to secure payment.';
+      document.getElementById('aadhaarKycState').textContent='Verified';
+      document.getElementById('panKycState').textContent='Verified';
+      document.getElementById('paymentBox').classList.remove('hidden');
+      document.getElementById('paymentBox').scrollIntoView({behavior:'smooth'});
+    }else{
+      message.textContent=(d.message||'KYC is still pending.')+' Current status: '+d.status+'. No payment or activation is allowed yet.';
+    }
+  }catch(err){message.textContent=err.message;}
+});
+
+document.getElementById('payBtn').addEventListener('click',async()=>{
+  const status=document.getElementById('payStatus');
+  if(!selectedRegistration){status.textContent='Please submit registration first.';return;}
+  // UI-side guard only. The production server must independently enforce KYC_VERIFIED before creating an order.
+  const kycMsg=document.getElementById('kycMessage').textContent;
+  if(!/KYC verified by provider/i.test(kycMsg)){status.textContent='KYC is not verified. Payment is blocked.';return;}
+  status.textContent='Creating secure payment order…';
+  try{
+    const r=await fetch('/api/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({registrationId:selectedRegistration})});
+    const order=await r.json();
+    if(!r.ok)throw new Error(order.error||'Payment setup unavailable');
+    if(!window.Razorpay)throw new Error('Payment checkout could not load. Refresh and try again.');
+    const checkout=new Razorpay({key:order.keyId,amount:order.amount,currency:order.currency,order_id:order.orderId,name:'Independent PAN Service Portal',description:order.name+' registration',handler:async result=>{
+      status.textContent='Verifying payment with server…';
+      const vr=await fetch('/api/verify-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...result,registrationId:selectedRegistration})});
+      const verified=await vr.json();
+      status.textContent=verified.activated?'Payment verified. Registration is ACTIVE.':(verified.message||verified.error||'Payment is not yet captured. Account remains pending.');
+    },modal:{ondismiss:()=>{status.textContent='Payment window closed. Account remains pending until payment is verified.';}},theme:{color:'#1769d2'}});
+    checkout.open();
+  }catch(err){status.textContent=err.message+' Account remains pending.';}
+});
+</script></body></html>
