@@ -11,6 +11,20 @@
 .kyc-panel{margin-top:16px;padding:18px;background:#f8fbff;border:1px solid #cbdcf2;border-radius:14px}
 .kyc-panel h3{margin:0 0 8px;font-size:17px}.kyc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.kyc-item{padding:12px;border:1px solid #dce6f5;border-radius:10px;background:#fff;font-size:13px}.kyc-item strong{display:block;margin-bottom:5px}.kyc-state{font-size:12px;color:#9a5b00}.kyc-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.kyc-actions button:disabled{opacity:.5;cursor:not-allowed}.kyc-message{font-size:12px;line-height:1.55;margin-top:10px;padding:11px;border-radius:9px;background:#fff7e6;color:#704b00;overflow-wrap:anywhere}
 @media(max-width:760px){.kyc-grid{grid-template-columns:1fr}}
+
+/* Partner login and dashboard */
+.login-panel{max-width:560px;margin:24px auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 7px 24px #25170a0b}
+.login-panel h2{margin:0 0 8px}.login-panel .field{margin:12px 0}
+.dashboard{margin-top:24px}.dash-top{background:linear-gradient(110deg,#123b83,#1677db);color:#fff;border-radius:16px;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.dash-top h2{margin:0 0 5px}.dash-top p{margin:0;font-size:12px;opacity:.9}
+.dash-section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;margin:16px 0}
+.dash-section h3{margin:0 0 14px;color:#1769d2}
+.dash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.dash-tile{display:flex;align-items:center;gap:10px;min-height:76px;text-align:left;border:1px solid #dce6f5;border-radius:13px;padding:12px;background:linear-gradient(135deg,#f5fbff,#eef4ff);color:#172554;font:inherit;font-weight:750;cursor:pointer}
+.dash-tile .ico{font-size:25px}.dash-tile small{display:block;color:#64748b;font-size:11px;font-weight:400;margin-top:4px}
+.dash-note{background:#fff7e6;border:1px solid #f2d08c;border-radius:10px;padding:11px;font-size:12px;line-height:1.5;color:#704b00}
+@media(max-width:760px){.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style></head>
 <body>
 <header><div class="brand">NSDL PAN PORTAL<small>INDEPENDENT SERVICE PORTAL · NOT OFFICIAL</small></div><button class="btn" onclick="document.getElementById('register').scrollIntoView({behavior:'smooth'})">Register Now</button></header>
@@ -47,6 +61,50 @@
 </div>
 <div id="paymentBox" class="hidden"><div class="status" id="payStatus">Registration saved. Payment pending; your account is not active.</div><button class="btn" id="payBtn" type="button" style="margin-top:12px">Pay securely with Razorpay</button><p class="hint">Razorpay Checkout provides available payment methods, including UPI where enabled. Never treat a static QR screenshot as proof of payment.</p></div>
 </section>
+<section class="login-panel" id="partnerLogin">
+<h2>Partner Login</h2>
+<p class="hint">Payment and account activation ke baad apni registered mobile/email aur password se login karein.</p>
+<form id="loginForm">
+<div class="field"><label>Mobile Number / Email *</label><input id="loginIdentity" required autocomplete="username" placeholder="Registered mobile ya email"></div>
+<div class="field"><label>Password *</label><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Password"></div>
+<button class="btn" type="submit">Login to Dashboard</button>
+<div id="loginMessage" class="status" role="status">Login ke liye active account aur server-side login API zaroori hai.</div>
+</form>
+</section>
+
+<section class="dashboard hidden" id="partnerDashboard">
+<div class="dash-top"><div><h2 id="dashWelcome">Partner Dashboard</h2><p id="dashRole">Your partner account</p></div><button class="btn" type="button" id="logoutBtn">Logout</button></div>
+<div class="dash-section"><h3>Services</h3><div class="dash-grid">
+<button class="dash-tile" type="button" data-service="NSDL e-KYC PAN"><span class="ico">🪪</span><span>NSDL e-KYC PAN<small>New / Correction</small></span></button>
+<button class="dash-tile" type="button" data-service="NSDL e-Sign PAN"><span class="ico">✍️</span><span>NSDL e-Sign PAN<small>Photo & Sign</small></span></button>
+<button class="dash-tile" type="button" data-service="UTI PSA Wallet Load"><span class="ico">💳</span><span>UTI PSA Wallet Load<small>Official provider required</small></span></button>
+<button class="dash-tile" type="button" data-service="Smart NSDL PAN"><span class="ico">📄</span><span>Smart NSDL PAN<small>Without OTP service</small></span></button>
+<button class="dash-tile" type="button" data-service="Offline PAN (UTI)"><span class="ico">📑</span><span>Offline PAN (UTI)<small>Provider integration required</small></span></button>
+<button class="dash-tile" type="button" data-service="Smart UTI PAN"><span class="ico">🗂️</span><span>Smart UTI PAN<small>Provider integration required</small></span></button>
+<button class="dash-tile" type="button" data-service="Find PAN"><span class="ico">🔎</span><span>Find PAN<small>Authorized lookup required</small></span></button>
+<button class="dash-tile" type="button" data-service="PAN Details Check"><span class="ico">🧾</span><span>PAN Details Check<small>Authorized lookup required</small></span></button>
+<button class="dash-tile" type="button" data-service="Vehicle Insurance"><span class="ico">🚗</span><span>Vehicle Insurance<small>Licensed partner required</small></span></button>
+<button class="dash-tile" type="button" data-service="Add Money"><span class="ico">💰</span><span>Add Money<small>Wallet integration required</small></span></button>
+</div></div>
+<div class="dash-section"><h3>Reports</h3><div class="dash-grid">
+<button class="dash-tile" type="button" data-service="My Profits"><span class="ico">📈</span><span>My Profits<small>Commission report</small></span></button>
+<button class="dash-tile" type="button" data-service="Offline PAN History"><span class="ico">📋</span><span>Offline PAN History<small>Application records</small></span></button>
+<button class="dash-tile" type="button" data-service="Smart NSDL History"><span class="ico">📁</span><span>Smart NSDL History<small>Application records</small></span></button>
+<button class="dash-tile" type="button" data-service="Smart UTI History"><span class="ico">📚</span><span>Smart UTI History<small>Application records</small></span></button>
+<button class="dash-tile" type="button" data-service="Smart UTI Upload"><span class="ico">📤</span><span>Smart UTI Upload<small>Upload form</small></span></button>
+<button class="dash-tile" type="button" data-service="Smart UTI Objection"><span class="ico">⚠️</span><span>Smart UTI Objection<small>Objection resolution</small></span></button>
+<button class="dash-tile" type="button" data-service="UTI Coupon History"><span class="ico">🎟️</span><span>UTI Coupon History<small>Coupon purchase records</small></span></button>
+<button class="dash-tile" type="button" data-service="NSDL e-KYC History"><span class="ico">🗒️</span><span>NSDL e-KYC History<small>Application records</small></span></button>
+<button class="dash-tile" type="button" data-service="Complaints History"><span class="ico">🎧</span><span>Complaints History<small>Closed complaints</small></span></button>
+</div></div>
+<div class="dash-section"><h3>Tools & Support</h3><div class="dash-grid">
+<button class="dash-tile" type="button" data-service="PAN Tools"><span class="ico">🛠️</span><span>PAN Tools<small>Photo crop / Track / e-PAN</small></span></button>
+<button class="dash-tile" type="button" data-service="Training"><span class="ico">🎬</span><span>Training<small>Video tutorials</small></span></button>
+<button class="dash-tile" type="button" data-service="Raise Complaint"><span class="ico">💬</span><span>Raise Complaint<small>Support / Help Desk</small></span></button>
+</div></div>
+<div class="dash-note" id="serviceMessage">Service tiles ka visual dashboard banaya gaya hai. Live PAN, wallet, insurance aur report actions chalane ke liye authorized provider/API integration abhi bhi zaroori hai.</div>
+</section>
+
 <section class="panel"><h2>Portal Services & Support</h2><div class="tiles"><div class="tile">PAN Apply<small>Authorized API required</small></div><div class="tile">PAN Correction<small>Authorized API required</small></div><div class="tile">Find PAN<small>Authorized lookup required</small></div><div class="tile">PAN Status<small>Provider integration required</small></div><div class="tile">Wallet / Add Money<small>Payment & ledger integration required</small></div><div class="tile">Reports<small>Available after secure login module</small></div><div class="tile">Training<small>Help and tutorials</small></div><div class="tile">Raise Complaint<small>Support workflow required</small></div><div class="tile">Insurance<small>Licensed partner integration required</small></div></div></section>
 </main><footer>NSDL PAN PORTAL · Independent service portal · Not affiliated with NSDL/Protean, UTIITSL or any government authority</footer>
 <script>
@@ -96,68 +154,4 @@ document.getElementById('regForm').addEventListener('submit',async e=>{
     selectedRegistration=data.registrationId;
     document.getElementById('paymentBox').classList.add('hidden');
     document.getElementById('kycBox').classList.remove('hidden');
-    document.getElementById('kycMessage').textContent='Registration saved. Create a KYC request below. No Aadhaar/PAN verification has happened yet; payment is locked.';
-    document.getElementById('kycBox').scrollIntoView({behavior:'smooth'});
-  }catch(err){status.textContent=err.message;}
-});
-
-document.getElementById('startKycBtn').addEventListener('click',async()=>{
-  const message=document.getElementById('kycMessage');
-  if(!selectedRegistration){message.textContent='Please complete the partner registration form first.';return;}
-  if(!document.getElementById('kycConsent').checked){message.textContent='Please provide KYC request consent first.';return;}
-  message.textContent='Creating KYC request…';
-  try{
-    const r=await fetch('/api/kyc/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:document.getElementById('fullName').value.trim(),mobile:document.getElementById('mobile').value.trim(),email:document.getElementById('email').value.trim(),consent:true})});
-    const d=await r.json();
-    if(!r.ok)throw new Error(d.message||'Could not create KYC request.');
-    selectedKycRequest=d.applicationId;
-    document.getElementById('checkKycBtn').disabled=false;
-    message.textContent=(d.message||'KYC request created.')+' Reference: '+selectedKycRequest+'. Status: '+d.status+'. Payment remains locked until the server confirms successful provider verification.';
-    document.getElementById('aadhaarKycState').textContent='Pending — provider not connected';
-    document.getElementById('panKycState').textContent='Pending — provider not connected';
-  }catch(err){message.textContent=err.message;}
-});
-
-document.getElementById('checkKycBtn').addEventListener('click',async()=>{
-  const message=document.getElementById('kycMessage');
-  if(!selectedKycRequest){message.textContent='Create a KYC request first.';return;}
-  message.textContent='Checking KYC status…';
-  try{
-    const r=await fetch('/api/kyc/status/'+encodeURIComponent(selectedKycRequest));
-    const d=await r.json();
-    if(!r.ok)throw new Error(d.message||'Could not check KYC status.');
-    const verified=d.status==='VERIFIED'||d.status==='KYC_VERIFIED';
-    if(verified){
-      message.textContent='KYC verified by provider. You may continue to secure payment.';
-      document.getElementById('aadhaarKycState').textContent='Verified';
-      document.getElementById('panKycState').textContent='Verified';
-      document.getElementById('paymentBox').classList.remove('hidden');
-      document.getElementById('paymentBox').scrollIntoView({behavior:'smooth'});
-    }else{
-      message.textContent=(d.message||'KYC is still pending.')+' Current status: '+d.status+'. No payment or activation is allowed yet.';
-    }
-  }catch(err){message.textContent=err.message;}
-});
-
-document.getElementById('payBtn').addEventListener('click',async()=>{
-  const status=document.getElementById('payStatus');
-  if(!selectedRegistration){status.textContent='Please submit registration first.';return;}
-  // UI-side guard only. The production server must independently enforce KYC_VERIFIED before creating an order.
-  const kycMsg=document.getElementById('kycMessage').textContent;
-  if(!/KYC verified by provider/i.test(kycMsg)){status.textContent='KYC is not verified. Payment is blocked.';return;}
-  status.textContent='Creating secure payment order…';
-  try{
-    const r=await fetch('/api/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({registrationId:selectedRegistration})});
-    const order=await r.json();
-    if(!r.ok)throw new Error(order.error||'Payment setup unavailable');
-    if(!window.Razorpay)throw new Error('Payment checkout could not load. Refresh and try again.');
-    const checkout=new Razorpay({key:order.keyId,amount:order.amount,currency:order.currency,order_id:order.orderId,name:'Independent PAN Service Portal',description:order.name+' registration',handler:async result=>{
-      status.textContent='Verifying payment with server…';
-      const vr=await fetch('/api/verify-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...result,registrationId:selectedRegistration})});
-      const verified=await vr.json();
-      status.textContent=verified.activated?'Payment verified. Registration is ACTIVE.':(verified.message||verified.error||'Payment is not yet captured. Account remains pending.');
-    },modal:{ondismiss:()=>{status.textContent='Payment window closed. Account remains pending until payment is verified.';}},theme:{color:'#1769d2'}});
-    checkout.open();
-  }catch(err){status.textContent=err.message+' Account remains pending.';}
-});
-</script></body></html>
+    document.getElementById('kycMessage').textContent='Registration saved. Create a KYC request belo
