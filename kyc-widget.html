@@ -1,0 +1,71 @@
+<!-- Add this section inside the existing registration page where appropriate. -->
+<section class="kyc-panel" aria-labelledby="kyc-title">
+  <h2 id="kyc-title">Identity verification (KYC)</h2>
+  <p>
+    Aadhaar/PAN verification is currently unavailable because no authorized KYC
+    provider is connected. Your registration will remain pending until verification
+    is completed through an approved provider.
+  </p>
+
+  <form id="kycStartForm">
+    <label for="kycName">Full name</label>
+    <input id="kycName" name="fullName" autocomplete="name" required maxlength="120">
+
+    <label for="kycMobile">Mobile number</label>
+    <input id="kycMobile" name="mobile" inputmode="numeric"
+           autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" required>
+
+    <label for="kycEmail">Email</label>
+    <input id="kycEmail" name="email" type="email" autocomplete="email" required maxlength="180">
+
+    <label class="kyc-consent">
+      <input id="kycConsent" type="checkbox" required>
+      I consent to creation of a KYC request and understand that identity verification
+      is not performed until an authorized provider is connected.
+    </label>
+
+    <button type="submit">Create KYC request</button>
+    <p id="kycMessage" role="status" aria-live="polite"></p>
+  </form>
+</section>
+
+<style>
+  .kyc-panel { margin: 18px 0; padding: 18px; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; }
+  .kyc-panel label { display:block; margin:12px 0 5px; font-weight:600; }
+  .kyc-panel input:not([type=checkbox]) { width:100%; box-sizing:border-box; padding:11px; border:1px solid #d1d5db; border-radius:8px; }
+  .kyc-consent { display:flex !important; gap:8px; align-items:flex-start; font-weight:400 !important; }
+  .kyc-panel button { margin-top:12px; padding:11px 16px; border:0; border-radius:8px; background:#f59e0b; color:#111827; font-weight:700; }
+</style>
+
+<script>
+(() => {
+  const form = document.getElementById("kycStartForm");
+  if (!form) return;
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = document.getElementById("kycMessage");
+    const payload = {
+      fullName: document.getElementById("kycName").value.trim(),
+      mobile: document.getElementById("kycMobile").value.trim(),
+      email: document.getElementById("kycEmail").value.trim(),
+      consent: document.getElementById("kycConsent").checked
+    };
+
+    message.textContent = "Submitting...";
+    try {
+      const response = await fetch("/api/kyc/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || "Could not create request.");
+
+      message.textContent = result.message + " Reference: " + result.applicationId;
+    } catch (error) {
+      message.textContent = error.message || "Network error. Please try again.";
+    }
+  });
+})();
+</script>
