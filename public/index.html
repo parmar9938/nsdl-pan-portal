@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b83">
+<meta name="description" content="Independent partner registration portal. Not affiliated with NSDL/Protean or any government authority.">
+<title>Independent PAN Service Portal</title>
+<style>
+:root{--blue:#123b83;--blue2:#1c56b3;--bg:#f3f6fb;--ink:#172033;--muted:#667085;--line:#dce3ee;--green:#087443;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#102f6c,#1e5bb5);color:#fff;padding:22px 16px}
+.wrap{max-width:980px;margin:auto;padding:0 14px}h1{font-size:25px;margin:0 0 6px}header p{margin:0;color:#e5edff}
+.notice{background:#fff7e6;border:1px solid #f4d28c;color:#694b00;padding:12px;border-radius:12px;margin:16px 0;font-size:13px}
+main{padding:18px 0 40px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 4px 16px #14213b0a;margin-bottom:15px}
+h2{font-size:19px;margin:0 0 13px}h3{font-size:16px;margin:0 0 6px}.muted{color:var(--muted);font-size:13px}
+label{display:block;font-size:13px;font-weight:650;margin:11px 0 5px}
+input,select,button{font:inherit}input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}
+button{border:0;border-radius:10px;padding:12px 15px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#eaf0fb;color:var(--blue)}button.danger{background:#b42318}button:disabled{opacity:.55;cursor:not-allowed}
+.full{width:100%;margin-top:14px}.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.plan{border:1px solid var(--line);padding:11px 7px;border-radius:12px;text-align:center}.plan strong{display:block;font-size:20px;color:var(--blue)}.plan small{font-size:11px;color:var(--muted)}
+.qr{display:block;width:min(100%,260px);height:auto;margin:12px auto;border:1px solid var(--line);border-radius:12px;padding:8px;background:white}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.msg{padding:11px;border-radius:10px;margin-top:12px;font-size:14px;white-space:pre-wrap}.ok{background:#e8f7ef;color:#075b35}.err{background:#fff0ef;color:#9c2119}
+.hidden{display:none!important}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f7f9fc}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+a{color:var(--blue)}.pill{display:inline-block;background:#eef2f8;padding:3px 8px;border-radius:20px;font-size:11px}
+@media(max-width:440px){.plans{grid-template-columns:1fr}.row{display:block}.row button{width:100%;margin-top:7px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Independent PAN Service Portal</h1><p>Partner Registration • Login • Account Dashboard</p></div></header>
+<main class="wrap">
+<div class="notice"><b>महत्वपूर्ण सूचना:</b> यह एक स्वतंत्र पार्टनर पोर्टल है। यह NSDL/Protean, UTIITSL या किसी सरकारी विभाग से संबद्ध या अधिकृत होने का दावा नहीं करता। PAN/Aadhaar सेवाएँ केवल वैध प्राधिकरण और अधिकृत सेवा प्रदाता के माध्यम से ही करें। इस पोर्टल पर Aadhaar/PAN नंबर, OTP या पहचान दस्तावेज़ अपलोड न करें।</div>
+
+<section id="registerSection" class="grid">
+<div class="card">
+<h2>Partner Registration</h2>
+<div class="plans">
+<div class="plan"><b>Retailer</b><strong>₹99</strong><small>Registration</small></div>
+<div class="plan"><b>Distributor</b><strong>₹199</strong><small>Registration</small></div>
+<div class="plan"><b>Super Distributor</b><strong>₹299</strong><small>Registration</small></div>
+</div>
+<form id="registerForm">
+<label>पूरा नाम</label><input name="name" required minlength="2" maxlength="100" autocomplete="name">
+<label>मोबाइल नंबर</label><input name="mobile" required inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10 अंकों का मोबाइल">
+<label>Email</label><input name="email" type="email" required maxlength="254" autocomplete="email">
+<label>Plan चुनें</label><select name="plan" id="plan" required><option value="RETAILER">Retailer – ₹99</option><option value="DISTRIBUTOR">Distributor – ₹199</option><option value="SUPER_DISTRIBUTOR">Super Distributor – ₹299</option></select>
+<label>Payment UTR / Transaction ID</label><input name="utr" required minlength="8" maxlength="40" placeholder="PhonePe से मिला UTR नंबर">
+<p class="muted">पहले नीचे दिए QR पर चुनी गई राशि का भुगतान करें। फिर UTR दर्ज करके आवेदन जमा करें। केवल UTR डालने से भुगतान सत्यापित नहीं होता।</p>
+<button class="full" type="submit">Registration Submit करें</button>
+</form><div id="registerMsg" aria-live="polite"></div>
+</div>
+<div class="card">
+<h2>PhonePe Payment</h2>
+<p class="muted">नीचे अपने वास्तविक PhonePe QR से भुगतान करें। QR कोड placeholder है; असली QR अपलोड किए बिना इसे live न करें।</p>
+<p style="text-align:center;font-weight:700">भुगतान राशि: <span id="payAmount">₹99</span></p>
+<img class="qr" src="/phonepe-qr.png" alt="PhonePe QR placeholder" onerror="this.style.display='none';document.getElementById('qrMissing').classList.remove('hidden')">
+<p id="qrMissing" class="msg err hidden">PhonePe QR उपलब्ध नहीं है। public/phonepe-qr.png में अपना असली QR अपलोड करें।</p>
+<p class="muted">पेमेंट के बाद PhonePe ऐप में Transaction Details से UTR/Transaction ID कॉपी करें। Admin बैंक/PhonePe रिकॉर्ड में जाँच कर के ही Approve करेगा।</p>
+</div>
+</section>
+
+<section class="grid">
+<div class="card">
+<h2>Partner Login</h2>
+<form id="loginForm">
+<label>Login ID</label><input name="loginId" placeholder="ES + आपका मोबाइल नंबर" required>
+<label>Password</label><input name="password" type="password" required autocomplete="current-password">
+<button class="full" type="submit">Login</button>
+</form><div id="loginMsg" aria-live="polite"></div>
+</div>
+<div class="card">
+<h2>Admin Login</h2>
+<form id="adminLoginForm">
+<label>Admin Mobile</label><input name="phone" inputmode="numeric" value="9893672364" required>
+<label>Admin Password</label><input name="password" type="password" required autocomplete="current-password">
+<button class="full" type="submit">Admin Login</button>
+</form><div id="adminLoginMsg" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="userPanel" class="card hidden">
+<div class="row"><h2>Partner Dashboard</h2><button class="secondary" id="userLogout" type="button">Logout</button></div>
+<div id="userDetails"></div>
+<p class="muted">यह dashboard account status और basic profile दिखाता है। सेवाएँ केवल अधिकृत provider agreement के बाद ही उपलब्ध कराएँ।</p>
+</section>
+
+<section id="adminPanel" class="card hidden">
+<div class="row"><h2>Admin Dashboard</h2><button class="secondary" id="adminRefresh" type="button">Refresh</button><button class="danger" id="adminLogout" type="button">Logout</button></div>
+<p class="muted">हर UTR को अपने PhonePe Merchant/बैंक रिकॉर्ड में मिलाने के बाद ही Approve करें। Screenshot या ग्राहक के दावे के आधार पर Approve न करें।</p>
+<div id="adminMsg" aria-live="polite"></div>
+<div class="tablewrap"><table><thead><tr><th>आवेदन</th><th>पेमेंट</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminRows"><tr><td colspan="4">लोड हो रहा है…</td></tr></tbody></table></div>
+</section>
+
+<section id="setupPanel" class="card hidden">
+<h2>Set Your Password</h2>
+<p class="muted">ईमेल में आए सुरक्षित लिंक से अपना नया password बनाएँ।</p>
+<form id="setupForm">
+<label>New Password (कम से कम 8 अक्षर)</label><input name="password" type="password" minlength="8" maxlength="72" required autocomplete="new-password">
+<label>Confirm Password</label><input name="confirm" type="password" minlength="8" maxlength="72" required autocomplete="new-password">
+<button class="full" type="submit">Password Set करें</button>
+</form><div id="setupMsg" aria-live="polite"></div>
+</section>
+</main>
+<footer>Independent service portal • सुरक्षित रूप से काम करें • किसी भी सरकारी संबद्धता का दावा नहीं</footer>
+<script>
+const $ = s => document.querySelector(s);
+const amountMap = {RETAILER:99,DISTRIBUTOR:199,SUPER_DISTRIBUTOR:299};
+const params = new URLSearchParams(location.search);
+let setupToken = params.get('setup');
+function showMsg(el, text, good=false){el.innerHTML='';const d=document.createElement('div');d.className='msg '+(good?'ok':'err');d.textContent=text;el.appendChild(d);}
+$('#plan').addEventListener('change',()=>$('#payAmount').textContent='₹'+amountMap[$('#plan').value]);
+if(setupToken){$('#setupPanel').classList.remove('hidden');$('#registerSection').classList.add('hidden');}
+$('#registerForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget);const payload=Object.fromEntries(f.entries());
+ const btn=e.submitter;btn.disabled=true;
+ try{const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw Error(d.error||'Registration failed');showMsg($('#registerMsg'),d.message+' आपकी Login ID: '+d.loginId,true);e.currentTarget.reset();$('#payAmount').textContent='₹99';}
+ catch(err){showMsg($('#registerMsg'),err.message)}finally{btn.disabled=false;}
+});
+$('#loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget);const btn=e.submitter;btn.disabled=true;
+ try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(f.entries()))});const d=await r.json();if(!r.ok)throw Error(d.error);sessionStorage.setItem('userToken',d.token);$('#userDetails').textContent=`नाम: ${d.user.name} | Login ID: ${d.user.loginId} | Email: ${d.user.email} | Plan: ${d.user.plan} | Status: ${d.user.status}`;$('#userPanel').classList.remove('hidden');showMsg($('#loginMsg'),'Login सफल।',true);}
+ catch(err){showMsg($('#loginMsg'),err.message)}finally{btn.disabled=false;}
+});
+$('#adminLoginForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget);const btn=e.submitter;btn.disabled=true;
+ try{const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(f.entries()))});const d=await r.json();if(!r.ok)throw Error(d.error);sessionStorage.setItem('adminToken',d.token);$('#adminPanel').classList.remove('hidden');await loadAdmin();}
+ catch(err){showMsg($('#adminLoginMsg'),err.message)}finally{btn.disabled=false;}
+});
+async function loadAdmin(){
+ const token=sessionStorage.getItem('adminToken');if(!token)return;
+ try{const r=await fetch('/api/admin/registrations',{headers:{Authorization:'Bearer '+token}});const d=await r.json();if(!r.ok)throw Error(d.error);
+ const tbody=$('#adminRows');tbody.innerHTML='';
+ if(!d.registrations.length){tbody.innerHTML='<tr><td colspan="4">अभी कोई आवेदन नहीं है।</td></tr>';return;}
+ d.registrations.forEach(x=>{
+  const tr=document.createElement('tr');
+  const td1=document.createElement('td');td1.textContent=`#${x.id} ${x.name}\n${x.mobile}\n${x.email}\n${x.plan} ₹${x.amount}\n${new Date(x.created_at).toLocaleString('hi-IN')}`;
+  const td2=document.createElement('td');td2.textContent=`UTR: ${x.utr}\n${x.payment_status}`;
+  const td3=document.createElement('td');td3.textContent=x.status;
+  const td4=document.createElement('td');
+  if(x.status==='PENDING'){
+   const a=document.createElement('button');a.textContent='Approve';a.addEventListener('click',()=>review(x.id,'APPROVE'));
+   const b=document.createElement('button');b.textContent='Reject';b.className='danger';b.style.marginTop='6px';b.addEventListener('click',()=>review(x.id,'REJECT'));
+   td4.append(a,document.createElement('br'),b);
+  }else td4.textContent='Reviewed';
+  tr.append(td1,td2,td3,td4);tbody.append(tr);
+ });
+ }catch(err){showMsg($('#adminMsg'),err.message)}
+}
+async function review(id,decision){
+ if(decision==='APPROVE'&&!confirm('क्या आपने इस UTR को PhonePe/बैंक रिकॉर्ड में सफल भुगतान के रूप में verify कर लिया है?'))return;
+ if(decision==='REJECT'&&!confirm('क्या आप इस आवेदन को Reject करना चाहते हैं?'))return;
+ try{const r=await fetch(`/api/admin/registrations/${id}/review`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+sessionStorage.getItem('adminToken')},body:JSON.stringify({decision})});const d=await r.json();if(!r.ok)throw Error(d.error);showMsg($('#adminMsg'),d.message,true);await loadAdmin();}
+ catch(err){showMsg($('#adminMsg'),err.message)}
+}
+$('#adminRefresh').addEventListener('click',loadAdmin);
+$('#adminLogout').addEventListener('click',()=>{sessionStorage.removeItem('adminToken');$('#adminPanel').classList.add('hidden')});
+$('#userLogout').addEventListener('click',()=>{sessionStorage.removeItem('userToken');$('#userPanel').classList.add('hidden')});
+$('#setupForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget);const password=f.get('password');if(password!==f.get('confirm'))return showMsg($('#setupMsg'),'दोनों password एक जैसे नहीं हैं।');
+ try{const r=await fetch('/api/auth/set-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:setupToken,password})});const d=await r.json();if(!r.ok)throw Error(d.error);showMsg($('#setupMsg'),d.message,true);history.replaceState({},'',location.pathname);setupToken=null;}
+ catch(err){showMsg($('#setupMsg'),err.message)}
+});
+</script>
+</body></html>
