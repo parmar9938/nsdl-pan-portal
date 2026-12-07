@@ -97,7 +97,18 @@ function choose(plan){syncPlan(plan);$('register').scrollIntoView({behavior:'smo
 $('plan').addEventListener('change',e=>syncPlan(e.target.value));syncPlan('');
 $('mobile').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,10));
 $('regForm').addEventListener('submit',async e=>{
- e.preventDefault();const plan=$('plan').value;if(!prices[plan])return;
+ e.preventDefault();
+
+const password = $('regPassword').value;
+const confirmPassword = $('confirmPassword').value;
+
+if (password !== confirmPassword) {
+  alert('Password और Confirm Password एक जैसे नहीं हैं।');
+  return;
+}
+
+const plan = $('plan').value;
+if (!prices[plan]) return;
  $('registerBtn').disabled=true;$('registerBtn').textContent='Saving registration…';
  try{
   const response=await fetch('/api/register',{
