@@ -1,314 +1,163 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Independent partner registration portal. Not affiliated with NSDL/Protean, UTIITSL or any government authority.">
 <meta name="theme-color" content="#123b83">
-<title>Independent PAN Service Portal</title>
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<title>NSDL Pan Service Portal – Independent Partner Portal</title>
 <style>
 :root{--navy:#172554;--blue:#1769d2;--orange:#f59e0b;--bg:#fff7f0;--ink:#241b14;--muted:#667085;--line:#e8e2db;--danger:#b42318;--success:#067647}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink)}
 header{background:linear-gradient(110deg,#123b83,#1677db);color:#fff;padding:14px max(16px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
 .brand{font-weight:850;letter-spacing:.3px}.brand small{display:block;font-size:10px;letter-spacing:1.1px;opacity:.85}
-.btn{border:0;border-radius:11px;background:var(--orange);color:#2c1a00;padding:12px 18px;font-weight:750;cursor:pointer}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.wrap{max-width:1120px;margin:auto;padding:22px 15px 50px}
-.notice{background:#fff2d8;border:1px solid #f2d08c;color:#704b00;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.6}
+.btn{border:0;border-radius:11px;background:var(--orange);color:#2c1a00;padding:12px 18px;font-weight:750;cursor:pointer}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.secondary{background:#eaf3ff;color:#123b83}.btn.danger{background:#fee4e2;color:#912018}
+.wrap{max-width:1120px;margin:auto;padding:22px 15px 50px}.notice{background:#fff2d8;border:1px solid #f2d08c;color:#704b00;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.6}
 .hero{text-align:center;padding:25px 8px}.hero h1{font-size:clamp(26px,5vw,38px);margin:0 0 8px}.hero p{color:var(--muted);margin:0}
-.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;max-width:970px;margin:0 auto 28px}
-.plan,.panel,.login-panel{background:#fff;border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:0 7px 24px #25170a0b}
-.plan.featured{border:2px solid #efa000}.plan.selected{outline:3px solid var(--blue);outline-offset:2px}.plan.selected .planhead{background:#eaf3ff;color:var(--navy)}
-.planhead{padding:21px;border-bottom:1px solid #eee}.featured .planhead{background:#421c05;color:white}.planhead h3{margin:10px 0}
-.price{font-size:32px;font-weight:850}.life{font-size:10px;letter-spacing:1.5px;color:#b46a1c;font-weight:800}
-.features{padding:15px 22px;list-style:none;margin:0;min-height:205px}.features li{font-size:12px;color:#475569;padding:6px 0}
-.features li:before{content:'✓';color:#c17a2d;font-weight:900;margin-right:9px}
-.plan .btn{display:block;width:calc(100% - 42px);margin:0 21px 19px;background:#fff;border:1px solid #ddd;color:#30271e}
-.featured .btn{background:var(--orange);border:0}
-.panel{padding:21px;margin:18px 0}.panel h2,.login-panel h2{font-size:19px;margin:0 0 15px}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.field label{display:block;font-size:12px;font-weight:750;margin-bottom:6px}
-.field input,.field select{width:100%;padding:12px;border:1px solid #d7dee8;border-radius:10px;font:inherit;font-size:14px}
-.field input:focus,.field select:focus{outline:2px solid #b9d5ff;border-color:var(--blue)}
-.full{grid-column:1/-1}.hint{font-size:11px;color:var(--muted);line-height:1.55;margin-top:6px}
-.status{font-size:13px;padding:12px;border-radius:10px;background:#f1f5f9;margin-top:13px;line-height:1.5;overflow-wrap:anywhere}
-.status.error{background:#fff0f0;color:var(--danger)}.status.success{background:#ecfdf3;color:var(--success)}
-.hidden{display:none!important}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.tile{border:1px solid #dce6f5;border-radius:12px;padding:14px;background:linear-gradient(135deg,#f5fbff,#eef4ff);font-size:12px;font-weight:750}
-.tile small{display:block;color:#64748b;font-weight:400;margin-top:5px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;max-width:970px;margin:0 auto 28px}.plan,.panel,.login-panel{background:#fff;border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:0 7px 24px #25170a0b}
+.plan.featured{border:2px solid #efa000}.plan.selected{outline:3px solid var(--blue);outline-offset:2px}.planhead{padding:21px;border-bottom:1px solid #eee}.featured .planhead{background:#421c05;color:white}.planhead h3{margin:10px 0}.price{font-size:32px;font-weight:850}.life{font-size:10px;letter-spacing:1.5px;color:#b46a1c;font-weight:800}
+.features{padding:15px 22px;list-style:none;margin:0;min-height:170px}.features li{font-size:12px;color:#475569;padding:6px 0}.features li:before{content:'✓';color:#c17a2d;font-weight:900;margin-right:9px}
+.plan .btn{display:block;width:calc(100% - 42px);margin:0 21px 19px;background:#fff;border:1px solid #ddd;color:#30271e}.featured .btn{background:var(--orange);border:0}
+.panel{padding:21px;margin:18px 0}.panel h2,.login-panel h2{font-size:19px;margin:0 0 15px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field label{display:block;font-size:12px;font-weight:750;margin-bottom:6px}.field input,.field select{width:100%;padding:12px;border:1px solid #d7dee8;border-radius:10px;font:inherit;font-size:14px}
+.field input:focus,.field select:focus{outline:2px solid #b9d5ff;border-color:var(--blue)}.full{grid-column:1/-1}.hint{font-size:11px;color:var(--muted);line-height:1.55;margin-top:6px}
+.status{font-size:13px;padding:12px;border-radius:10px;background:#f1f5f9;margin-top:13px;line-height:1.5;overflow-wrap:anywhere}.status.error{background:#fff0f0;color:var(--danger)}.status.success{background:#ecfdf3;color:var(--success)}
+.hidden{display:none!important}.login-panel{max-width:560px;margin:24px auto;padding:22px}.login-panel .field{margin:12px 0}
+.payment-card{margin-top:16px;padding:18px;border:1px solid #cbdcf2;border-radius:14px;background:#f8fbff}.qr{display:block;width:min(100%,330px);height:auto;margin:12px auto;background:#fff;border:1px solid #ddd;border-radius:10px;padding:8px}
+.tiles,.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile,.dash-tile{border:1px solid #dce6f5;border-radius:12px;padding:14px;background:linear-gradient(135deg,#f5fbff,#eef4ff);font-size:12px;font-weight:750}.tile small,.dash-tile small{display:block;color:#64748b;font-weight:400;margin-top:5px}
+.dashboard{margin-top:24px}.dash-top{background:linear-gradient(110deg,#123b83,#1677db);color:#fff;border-radius:16px;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.dash-top h2{margin:0 0 5px}.dash-top p{margin:0;font-size:12px;opacity:.9}
+.dash-section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;margin:16px 0}.dash-section h3{margin:0 0 14px;color:var(--blue)}.dash-tile{display:flex;align-items:center;gap:10px;min-height:76px;text-align:left;color:var(--navy);font:inherit;cursor:pointer}.ico{font-size:25px}
+.admin-row{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0;background:#fff}.admin-row p{margin:4px 0;font-size:13px;overflow-wrap:anywhere}.row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 footer{text-align:center;padding:20px;background:#263445;color:#e2e8f0;font-size:11px}
-.kyc-panel{margin-top:16px;padding:18px;background:#f8fbff;border:1px solid #cbdcf2;border-radius:14px}
-.kyc-panel h3{margin:0 0 8px;font-size:17px}
-.kyc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-.kyc-item{padding:12px;border:1px solid #dce6f5;border-radius:10px;background:#fff;font-size:13px}
-.kyc-item strong{display:block;margin-bottom:5px}.kyc-state{font-size:12px;color:#9a5b00}
-.kyc-message{font-size:12px;line-height:1.55;margin-top:10px;padding:11px;border-radius:9px;background:#fff7e6;color:#704b00;overflow-wrap:anywhere}
-.login-panel{max-width:560px;margin:24px auto;padding:22px}.login-panel .field{margin:12px 0}
-.dashboard{margin-top:24px}
-.dash-top{background:linear-gradient(110deg,#123b83,#1677db);color:#fff;border-radius:16px;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.dash-top h2{margin:0 0 5px}.dash-top p{margin:0;font-size:12px;opacity:.9}
-.dash-section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;margin:16px 0}
-.dash-section h3{margin:0 0 14px;color:var(--blue)}
-.dash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
-.dash-tile{display:flex;align-items:center;gap:10px;min-height:76px;text-align:left;border:1px solid #dce6f5;border-radius:13px;padding:12px;background:linear-gradient(135deg,#f5fbff,#eef4ff);color:var(--navy);font:inherit;font-weight:750;cursor:pointer}
-.dash-tile .ico{font-size:25px}.dash-tile small{display:block;color:#64748b;font-size:11px;font-weight:400;margin-top:4px}
-.dash-note{background:#fff7e6;border:1px solid #f2d08c;border-radius:10px;padding:11px;font-size:12px;line-height:1.5;color:#704b00}
-@media(max-width:760px){.plans{grid-template-columns:1fr;max-width:440px}.features{min-height:0}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.tiles{grid-template-columns:repeat(2,1fr)}.kyc-grid{grid-template-columns:1fr}.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.plans{grid-template-columns:1fr;max-width:440px}.features{min-height:0}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.tiles,.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.dash-grid,.tiles{grid-template-columns:1fr}header{align-items:flex-start}.brand small{max-width:210px}}
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">INDEPENDENT PAN PORTAL<small>PARTNER SERVICES · NOT AN OFFICIAL GOVERNMENT PORTAL</small></div>
-  <button class="btn" type="button" onclick="document.getElementById('register').scrollIntoView({behavior:'smooth'})">Register Now</button>
-</header>
-
+<header><div class="brand">NSDL PAN SERVICE PORTAL<small>INDEPENDENT PARTNER SERVICES · NOT AN OFFICIAL GOVERNMENT PORTAL</small></div><button class="btn" type="button" onclick="document.getElementById('register').scrollIntoView({behavior:'smooth'})">Register Now</button></header>
 <main class="wrap">
-  <div class="notice"><b>Important:</b> This is an independent service portal and is not affiliated with NSDL/Protean, UTIITSL, or any government authority. PAN, Aadhaar, insurance and wallet services work only after valid authorization and approved provider integrations. Do not enter Aadhaar/PAN numbers, OTPs or upload identity documents on this page.</div>
+<div class="notice"><b>महत्वपूर्ण सूचना:</b> यह एक स्वतंत्र सेवा पोर्टल है। इसका NSDL/Protean, UTIITSL या किसी सरकारी प्राधिकरण से आधिकारिक संबंध नहीं है। PAN, Aadhaar, insurance जैसी सेवाएँ केवल वैध अनुमति और अधिकृत provider integration के बाद उपलब्ध होंगी। इस पेज पर Aadhaar/PAN नंबर, OTP या पहचान दस्तावेज अपलोड न करें।</div>
+<section><div class="hero"><h1>अपना Partner Plan चुनें</h1><p>One-time registration fee · Lifetime plan validity</p></div>
+<div class="plans">
+<article class="plan" id="card-retailer"><div class="planhead"><div>👤</div><h3>Retailer</h3><div class="price">₹99</div><div class="life">LIFETIME</div></div><ul class="features"><li>Partner account registration</li><li>PAN service access after provider integration</li><li>Application status tools</li><li>Reports and support</li></ul><button class="btn" type="button" onclick="choose('Retailer')">Register as Retailer</button></article>
+<article class="plan featured" id="card-distributor"><div class="planhead"><div>👥</div><h3>Distributor · Most Popular</h3><div class="price">₹199</div><div class="life">LIFETIME</div></div><ul class="features"><li>Partner account registration</li><li>Retailer management after activation</li><li>PAN service access after provider integration</li><li>Reports and support</li></ul><button class="btn" type="button" onclick="choose('Distributor')">Register as Distributor</button></article>
+<article class="plan" id="card-super-distributor"><div class="planhead"><div>🚀</div><h3>Super Distributor</h3><div class="price">₹299</div><div class="life">LIFETIME</div></div><ul class="features"><li>Partner account registration</li><li>Distributor / retailer management</li><li>PAN service access after provider integration</li><li>Reports and support</li></ul><button class="btn" type="button" onclick="choose('Super Distributor')">Register as Super Distributor</button></article>
+</div></section>
 
-  <section>
-    <div class="hero"><h1>Choose the plan that suits you</h1><p>One-time registration fee · Lifetime plan validity</p></div>
-    <div class="plans">
-      <article class="plan" id="card-retailer">
-        <div class="planhead"><div>👤</div><h3>Retailer</h3><div class="price">₹99</div><div class="life">LIFETIME</div></div>
-        <ul class="features"><li>Partner account registration</li><li>PAN service access after provider integration</li><li>Application status tools</li><li>Reports and support</li></ul>
-        <button class="btn" type="button" onclick="choose('Retailer')">Register as Retailer</button>
-      </article>
-      <article class="plan featured" id="card-distributor">
-        <div class="planhead"><div>👥</div><h3>Distributor · Most Popular</h3><div class="price">₹199</div><div class="life">LIFETIME</div></div>
-        <ul class="features"><li>Partner account registration</li><li>Retailer management after activation</li><li>PAN service access after provider integration</li><li>Reports and support</li></ul>
-        <button class="btn" type="button" onclick="choose('Distributor')">Register as Distributor</button>
-      </article>
-      <article class="plan" id="card-super-distributor">
-        <div class="planhead"><div>🚀</div><h3>Super Distributor</h3><div class="price">₹299</div><div class="life">LIFETIME</div></div>
-        <ul class="features"><li>Partner account registration</li><li>Distributor / retailer management</li><li>PAN service access after provider integration</li><li>Reports and support</li></ul>
-        <button class="btn" type="button" onclick="choose('Super Distributor')">Register as Super Distributor</button>
-      </article>
-    </div>
-  </section>
+<section class="panel" id="register"><h2>Partner Registration</h2>
+<form id="regForm"><div class="formgrid">
+<div class="field"><label for="fullName">पूरा नाम *</label><input id="fullName" required minlength="2" maxlength="120" autocomplete="name" placeholder="अपना नाम लिखें"></div>
+<div class="field"><label for="mobile">मोबाइल नंबर *</label><input id="mobile" required type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel-national" placeholder="10 अंकों का मोबाइल"></div>
+<div class="field"><label for="email">Email / Gmail ID *</label><input id="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@gmail.com"></div>
+<div class="field"><label for="plan">Selected Plan *</label><select id="plan" required><option value="">Choose plan</option><option value="Retailer">Retailer</option><option value="Distributor">Distributor</option><option value="Super Distributor">Super Distributor</option></select></div>
+<div class="field"><label for="amount">Registration Amount</label><input id="amount" readonly placeholder="Select a plan"></div>
+<div class="field full"><label><input type="checkbox" id="consent" required style="width:auto"> मैं Terms, Privacy Policy और Refund Policy से सहमत हूँ।</label><div class="hint">आपका नाम, मोबाइल, Gmail और चुना गया प्लान registration के लिए लिया जाएगा। KYC जरूरत होने पर अधिकृत provider के माध्यम से होगा।</div></div>
+</div><div style="margin-top:17px"><button class="btn" id="registerBtn" type="submit">Register & Continue to Payment</button></div></form>
+<div id="paymentBox" class="payment-card hidden"><h3>PhonePe QR से भुगतान करें</h3><p id="payAmount" style="font-weight:800;text-align:center"></p><img class="qr" src="/phonepe-qr.png" alt="PhonePe payment QR code"><p style="text-align:center;font-size:13px"><b>UPI ID:</b> 9770638105-2@axl <button class="btn secondary" type="button" onclick="copyUpi()">Copy UPI ID</button></p><p class="hint">PhonePe में QR scan करें, ऊपर दिखाई गई सही राशि भेजें। भुगतान करने के बाद UTR / Transaction ID नीचे भरें। केवल UTR जमा करने से ID Activate नहीं होगी; Admin बैंक/PhonePe रिकॉर्ड से भुगतान जाँचकर Activate करेगा।</p>
+<form id="utrForm"><div class="field"><label for="utr">UTR / Transaction ID *</label><input id="utr" required minlength="6" maxlength="40" pattern="[A-Za-z0-9]{6,40}" placeholder="PhonePe transaction UTR डालें"></div><button class="btn" id="utrBtn" type="submit" style="margin-top:12px">Submit Payment Details</button></form><div id="payStatus" class="status" role="status" aria-live="polite">Registration Pending है। भुगतान के बाद UTR जमा करें।</div></div>
+</section>
 
-  <section class="panel" id="register">
-    <h2>Partner Registration</h2>
-    <form id="regForm">
-      <div class="formgrid">
-        <div class="field"><label for="fullName">Full Name *</label><input id="fullName" required minlength="2" maxlength="120" autocomplete="name" placeholder="Enter full name"></div>
-        <div class="field"><label for="mobile">Mobile Number *</label><input id="mobile" required type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile"></div>
-        <div class="field"><label for="email">Email / Gmail ID *</label><input id="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@gmail.com"></div>
-        <div class="field"><label for="regPassword">Create Password *</label><input id="regPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Minimum 8 characters"></div>
-        <div class="field"><label for="confirmPassword">Confirm Password *</label><input id="confirmPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Enter password again"></div>
-        <div class="field"><label for="plan">Selected Plan *</label><select id="plan" required><option value="">Choose plan</option><option value="Retailer">Retailer</option><option value="Distributor">Distributor</option><option value="Super Distributor">Super Distributor</option></select></div>
-        <div class="field"><label for="amount">Registration Amount</label><input id="amount" readonly placeholder="Select a plan"></div>
-        <div class="field full"><label><input type="checkbox" id="consent" required style="width:auto"> I agree to the Terms, Privacy Policy and Refund Policy.</label><div class="hint">Registration uses your name, mobile, email and selected plan. KYC must be completed through an authorized provider when required.</div></div>
-      </div>
-      <div style="margin-top:17px"><button class="btn" id="registerBtn" type="submit">Continue to Secure Payment</button></div>
-    </form>
+<section class="login-panel" id="partnerLogin"><h2>Partner Login</h2><p class="hint">अपनी Login ID (ES + मोबाइल नंबर) और password डालें। केवल Active account login कर पाएगा।</p>
+<form id="loginForm"><div class="field"><label for="loginIdentity">Login ID / Mobile / Email *</label><input id="loginIdentity" required autocomplete="username" placeholder="उदाहरण: ES9876543210"></div><div class="field"><label for="loginPassword">Password *</label><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Password"></div><button class="btn" id="loginBtn" type="submit">Login to Dashboard</button><div id="loginMessage" class="status" role="status" aria-live="polite">अपनी Login ID और password डालें।</div></form></section>
 
-    <div id="paymentBox" class="hidden">
-      <div class="status" id="payStatus" role="status" aria-live="polite">Registration saved. Payment pending; your account is not active.</div>
-      <button class="btn" id="payBtn" type="button" style="margin-top:12px">Pay securely with Razorpay</button>
-      <p class="hint">Payment is confirmed by the server. Do not share payment OTP, UPI PIN or card PIN with anyone.</p>
-    </div>
+<section class="login-panel hidden" id="setupPanel"><h2>अपना Password सेट करें</h2><p class="hint">यह लिंक सीमित समय के लिए मान्य है। नया password कम से कम 8 अक्षर का रखें।</p><form id="setupForm"><div class="field"><label for="newPassword">New Password *</label><input id="newPassword" type="password" minlength="8" maxlength="72" required autocomplete="new-password"></div><div class="field"><label for="newPassword2">Confirm Password *</label><input id="newPassword2" type="password" minlength="8" maxlength="72" required autocomplete="new-password"></div><button class="btn" type="submit">Set Password</button><div id="setupMessage" class="status"></div></form></section>
 
-    <div id="kycBox" class="kyc-panel hidden">
-      <h3>Identity Verification (KYC)</h3>
-      <p class="hint">KYC is handled only through an authorized provider. This portal does not collect Aadhaar/PAN numbers, OTPs or identity-document images.</p>
-      <div class="kyc-grid">
-        <div class="kyc-item"><strong>Aadhaar Verification</strong><span class="kyc-state">Provider integration required</span></div>
-        <div class="kyc-item"><strong>PAN Verification</strong><span class="kyc-state">Provider integration required</span></div>
-      </div>
-      <div class="kyc-message">Your payment/account status is shown above. If your service provider requires KYC, account activation must wait until the provider verifies it.</div>
-    </div>
-  </section>
+<section class="dashboard hidden" id="partnerDashboard"><div class="dash-top"><div><h2 id="dashWelcome">Partner Dashboard</h2><p id="dashRole">Your partner account</p><p id="dashLoginId"></p></div><button class="btn" type="button" id="logoutBtn">Logout</button></div><div class="dash-section"><h3>Services</h3><div class="dash-grid">
+<button class="dash-tile" type="button" data-service="PAN application"><span class="ico">🪪</span><span>PAN Apply<small>Authorized provider required</small></span></button>
+<button class="dash-tile" type="button" data-service="PAN correction"><span class="ico">✍️</span><span>PAN Correction<small>Authorized provider required</small></span></button>
+<button class="dash-tile" type="button" data-service="PAN status"><span class="ico">🔎</span><span>PAN Status<small>Provider integration required</small></span></button>
+<button class="dash-tile" type="button" data-service="Wallet"><span class="ico">💳</span><span>Wallet / Add Money<small>Wallet ledger integration required</small></span></button>
+<button class="dash-tile" type="button" data-service="Insurance"><span class="ico">🚗</span><span>Vehicle Insurance<small>Licensed partner required</small></span></button>
+<button class="dash-tile" type="button" data-service="Reports"><span class="ico">📈</span><span>Reports<small>Backend reports required</small></span></button>
+<button class="dash-tile" type="button" data-service="Support"><span class="ico">🎧</span><span>Raise Complaint<small>Support workflow required</small></span></button>
+<button class="dash-tile" type="button" data-service="Training"><span class="ico">🎬</span><span>Training<small>Video tutorials</small></span></button>
+</div><div id="serviceMessage" class="status">ये service buttons अभी dashboard layout हैं। Live services के लिए authorized provider/API integration जरूरी है।</div></div></section>
 
-  <section class="login-panel" id="partnerLogin">
-    <h2>Partner Login</h2>
-    <p class="hint">Login is available for activated partner accounts. Use your registered mobile number or email and password.</p>
-    <form id="loginForm">
-      <div class="field"><label for="loginIdentity">Mobile Number / Email *</label><input id="loginIdentity" required autocomplete="username" placeholder="Registered mobile or email"></div>
-      <div class="field"><label for="loginPassword">Password *</label><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Password"></div>
-      <button class="btn" id="loginBtn" type="submit">Login to Dashboard</button>
-      <div id="loginMessage" class="status" role="status" aria-live="polite">Enter your registered mobile/email and password.</div>
-    </form>
-  </section>
+<section class="login-panel" id="adminLoginPanel"><h2>Admin Login</h2><p class="hint">यह पैनल केवल अधिकृत Admin के लिए है।</p><form id="adminLoginForm"><div class="field"><label for="adminPhone">Admin Mobile</label><input id="adminPhone" inputmode="numeric" maxlength="10" required placeholder="Admin mobile"></div><div class="field"><label for="adminPassword">Admin Password</label><input id="adminPassword" type="password" required autocomplete="current-password"></div><button class="btn" type="submit">Admin Login</button><div id="adminLoginMessage" class="status"></div></form></section>
+<section class="panel hidden" id="adminPanel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h2>Admin Payment Approval</h2><button class="btn secondary" id="adminRefresh" type="button">Refresh</button></div><div id="adminPayments"><p class="hint">Pending UTR submissions यहाँ दिखाई देंगी।</p></div><button class="btn danger" id="adminLogout" type="button">Admin Logout</button></section>
 
-  <section class="dashboard hidden" id="partnerDashboard">
-    <div class="dash-top">
-      <div><h2 id="dashWelcome">Partner Dashboard</h2><p id="dashRole">Your partner account</p></div>
-      <button class="btn" type="button" id="logoutBtn">Logout</button>
-    </div>
-    <div class="dash-section">
-      <h3>Services</h3>
-      <div class="dash-grid">
-        <button class="dash-tile" type="button" data-service="PAN application"><span class="ico">🪪</span><span>PAN Apply<small>Authorized provider required</small></span></button>
-        <button class="dash-tile" type="button" data-service="PAN correction"><span class="ico">✍️</span><span>PAN Correction<small>Authorized provider required</small></span></button>
-        <button class="dash-tile" type="button" data-service="PAN status"><span class="ico">🔎</span><span>PAN Status<small>Provider integration required</small></span></button>
-        <button class="dash-tile" type="button" data-service="Wallet"><span class="ico">💳</span><span>Wallet / Add Money<small>Wallet ledger integration required</small></span></button>
-        <button class="dash-tile" type="button" data-service="Insurance"><span class="ico">🚗</span><span>Vehicle Insurance<small>Licensed partner required</small></span></button>
-        <button class="dash-tile" type="button" data-service="Reports"><span class="ico">📈</span><span>Reports<small>Backend reports required</small></span></button>
-        <button class="dash-tile" type="button" data-service="Support"><span class="ico">🎧</span><span>Raise Complaint<small>Support workflow required</small></span></button>
-        <button class="dash-tile" type="button" data-service="Training"><span class="ico">🎬</span><span>Training<small>Video tutorials</small></span></button>
-      </div>
-    </div>
-    <div class="dash-note" id="serviceMessage">These service buttons are a dashboard layout. Live PAN, wallet, insurance and report functions require authorized provider/API integration.</div>
-  </section>
-
-  <section class="panel">
-    <h2>Portal Services &amp; Support</h2>
-    <div class="tiles">
-      <div class="tile">PAN Apply<small>Authorized API required</small></div>
-      <div class="tile">PAN Correction<small>Authorized API required</small></div>
-      <div class="tile">Find PAN<small>Authorized lookup required</small></div>
-      <div class="tile">PAN Status<small>Provider integration required</small></div>
-      <div class="tile">Wallet / Add Money<small>Payment &amp; ledger integration required</small></div>
-      <div class="tile">Reports<small>Secure login and report backend required</small></div>
-      <div class="tile">Training<small>Help and tutorials</small></div>
-      <div class="tile">Raise Complaint<small>Support workflow required</small></div>
-      <div class="tile">Insurance<small>Licensed partner integration required</small></div>
-    </div>
-  </section>
-</main>
-
-<footer>Independent PAN Service Portal · Not affiliated with NSDL/Protean, UTIITSL or any government authority</footer>
+<section class="panel"><h2>Portal Services &amp; Support</h2><div class="tiles"><div class="tile">PAN Apply<small>Authorized API required</small></div><div class="tile">PAN Correction<small>Authorized API required</small></div><div class="tile">Find PAN<small>Authorized lookup required</small></div><div class="tile">PAN Status<small>Provider integration required</small></div><div class="tile">Wallet / Add Money<small>Payment &amp; ledger integration required</small></div><div class="tile">Reports<small>Secure login and report backend required</small></div><div class="tile">Training<small>Help and tutorials</small></div><div class="tile">Raise Complaint<small>Support workflow required</small></div><div class="tile">Insurance<small>Licensed partner integration required</small></div></div></section>
+</main><footer>Independent PAN Service Portal · Not affiliated with NSDL/Protean, UTIITSL or any government authority</footer>
 
 <script>
 'use strict';
-
-const prices = Object.freeze({
-  Retailer: 99,
-  Distributor: 199,
-  'Super Distributor': 299
-});
-
-let selectedRegistration = null;
-let paymentBusy = false;
-let paymentVerified = false;
-
+const prices = Object.freeze({Retailer:99, Distributor:199, 'Super Distributor':299});
 const $ = id => document.getElementById(id);
+let registrationId = null;
+let adminToken = null;
+let userToken = null;
 
-function showMessage(element, message, type = 'normal') {
-  element.textContent = message;
-  element.classList.remove('error', 'success');
-  if (type === 'error') element.classList.add('error');
-  if (type === 'success') element.classList.add('success');
+function message(el, text, type='normal') {
+  el.textContent = text;
+  el.classList.remove('error','success');
+  if(type==='error') el.classList.add('error');
+  if(type==='success') el.classList.add('success');
 }
-
-async function readJson(response) {
-  return response.json().catch(() => ({}));
+async function json(response){ return response.json().catch(()=>({})); }
+function syncPlan(plan){
+  $('plan').value = Object.prototype.hasOwnProperty.call(prices,plan) ? plan : '';
+  $('amount').value = prices[plan] ? '₹'+prices[plan] : '';
+  document.querySelectorAll('.plan').forEach(card=>card.classList.remove('selected'));
+  const ids={Retailer:'card-retailer',Distributor:'card-distributor','Super Distributor':'card-super-distributor'};
+  if(ids[plan]) $(ids[plan]).classList.add('selected');
 }
-
-function syncPlan(plan) {
-  $('plan').value = Object.prototype.hasOwnProperty.call(prices, plan) ? plan : '';
-  $('amount').value = prices[plan] ? '₹' + prices[plan] : '';
-  document.querySelectorAll('.plan').forEach(card => card.classList.remove('selected'));
-
-  const cardIds = {
-    Retailer: 'card-retailer',
-    Distributor: 'card-distributor',
-    'Super Distributor': 'card-super-distributor'
-  };
-
-  if (cardIds[plan]) $(cardIds[plan]).classList.add('selected');
-}
-
-function choose(plan) {
-  syncPlan(plan);
-  $('register').scrollIntoView({behavior: 'smooth', block: 'start'});
-}
-
-$('plan').addEventListener('change', event => syncPlan(event.target.value));
-$('mobile').addEventListener('input', event => {
-  event.target.value = event.target.value.replace(/\D/g, '').slice(0, 10);
-});
+function choose(plan){syncPlan(plan);$('register').scrollIntoView({behavior:'smooth',block:'start'});}
+$('plan').addEventListener('change',e=>syncPlan(e.target.value));
+$('mobile').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,10));
 syncPlan('');
 
-$('regForm').addEventListener('submit', async event => {
-  event.preventDefault();
-
-  if (!$('regForm').reportValidity()) return;
-
-  const password = $('regPassword').value;
-  const confirmPassword = $('confirmPassword').value;
-  if (password !== confirmPassword) {
-    showMessage($('payStatus'), 'Password और Confirm Password एक जैसे नहीं हैं।', 'error');
+async function copyUpi(){
+  try{await navigator.clipboard.writeText('9770638105-2@axl');alert('UPI ID copied');}
+  catch(_){alert('UPI ID: 9770638105-2@axl');}
+}
+$('regForm').addEventListener('submit',async e=>{
+  e.preventDefault(); if(!$('regForm').reportValidity()) return;
+  const plan=$('plan').value;
+  if(!prices[plan]) return alert('कृपया प्लान चुनें।');
+  const btn=$('registerBtn');btn.disabled=true;btn.textContent='Saving...';
+  try{
+    const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      fullName:$('fullName').value.trim(),mobile:$('mobile').value.trim(),email:$('email').value.trim(),plan
+    })});
+    const d=await json(r);if(!r.ok) throw new Error(d.error||'Registration failed');
+    registrationId=d.registrationId;
+    $('payAmount').textContent='आपको भुगतान करना है: ₹'+d.amount;
     $('paymentBox').classList.remove('hidden');
-    return;
-  }
-
-  const plan = $('plan').value;
-  if (!Object.prototype.hasOwnProperty.call(prices, plan)) {
-    alert('कृपया सही प्लान चुनें।');
-    return;
-  }
-
-  const registerButton = $('registerBtn');
-  registerButton.disabled = true;
-  registerButton.textContent = 'Saving registration…';
-
-  try {
-    const response = await fetch('/api/register', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        fullName: $('fullName').value.trim(),
-        mobile: $('mobile').value.trim(),
-        email: $('email').value.trim(),
-        plan,
-        password
-      })
-    });
-
-    const data = await readJson(response);
-    if (!response.ok) throw new Error(data.error || 'Registration could not be saved.');
-
-    selectedRegistration = data.registrationId || data.id || data.registration_id;
-    if (!selectedRegistration) {
-      throw new Error('Server response did not include a registration ID. Backend API response must be checked.');
-    }
-
-    paymentVerified = false;
-    $('paymentBox').classList.remove('hidden');
-    $('kycBox').classList.remove('hidden');
-    $('payBtn').disabled = false;
-    $('payBtn').textContent = 'Pay securely with Razorpay';
-    showMessage($('payStatus'), 'Registration saved. Your account is PENDING. Complete payment to continue.');
-    $('paymentBox').scrollIntoView({behavior: 'smooth', block: 'center'});
-  } catch (error) {
-    alert(error.message || 'Registration failed. Please try again.');
-  } finally {
-    registerButton.disabled = false;
-    registerButton.textContent = 'Continue to Secure Payment';
-  }
+    message($('payStatus'),'Registration saved. Login ID: '+d.loginId+'. अब PhonePe से ₹'+d.amount+' भुगतान करके UTR जमा करें।');
+    $('paymentBox').scrollIntoView({behavior:'smooth',block:'center'});
+    $('regForm').querySelector('button[type=submit]').disabled=true;
+  }catch(err){alert(err.message||'Registration failed');}
+  finally{btn.disabled=false;btn.textContent='Register & Continue to Payment';}
 });
+$('utrForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!registrationId)return message($('payStatus'),'पहले registration करें।','error');
+  const btn=$('utrBtn');btn.disabled=true;
+  try{
+    const r=await fetch('/api/payment/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({registrationId,utr:$('utr').value.trim()})});
+    const d=await json(r);if(!r.ok)throw new Error(d.error||'UTR submit failed');
+    message($('payStatus'),d.message+' आपका account अभी Pending है।','success');
+    $('utrForm').querySelector('button').disabled=true;
+  }catch(err){message($('payStatus'),err.message,'error');}
+  finally{btn.disabled=false;}
+});
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=$('loginBtn');btn.disabled=true;
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identity:$('loginIdentity').value.trim(),password:$('loginPassword').value})});
+    const d=await json(r);if(!r.ok)throw new Error(d.error||'Login failed');
+    userToken=d.token;
+    $('dashWelcome').textContent='नमस्ते, '+d.user.fullName;
+    $('dashRole').textContent=d.user.plan+' · '+d.user.status;
+    $('dashLoginId').textContent='Login ID: '+d.user.loginId;
+    $('partnerDashboard').classList.remove('hidden');
+    $('partnerDashboard').scrollIntoView({behavior:'smooth'});
+    message($('loginMessage'),'Login successful','success');
+  }catch(err){message($('loginMessage'),err.message,'error');}
+  finally{btn.disabled=false;}
+});
+$('logoutBtn').addEventListener('click',()=>{userToken=null;$('partnerDashboard').classList.add('hidden');});
+document.querySelectorAll('[data-service]').forEach(btn=>btn.addEventListener('click',()=>message($('serviceMessage'),btn.dataset.service+' के लिए authorized provider/API integration अभी आवश्यक है।')));
 
-$('payBtn').addEventListener('click', async () => {
-  if (!selectedRegistration || paymentBusy || paymentVerified) return;
-
-  if (typeof window.Razorpay === 'undefined') {
-    showMessage($('payStatus'), 'Razorpay Checkout load नहीं हुआ। Internet connection जाँचें और फिर प्रयास करें।', 'error');
-    return;
-  }
-
-  paymentBusy = true;
-  $('payBtn').disabled = true;
-  showMessage($('payStatus'), 'Creating secure payment order…');
-
-  try {
-    const orderResponse = await fetch('/api/create-order', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({registrationId: selectedRegistration})
-    });
-
-    const order = await readJson(orderResponse);
-    if (!orderResponse.ok) throw new Error(order.error || 'Could not create payment order.');
-
-    const key = order.keyId || order.key_id;
-    const orderId = order.orderId || order.order_id || order.id;
-    const amount = Number(order.amount);
-    const currency = order.currency || 'INR';
-
-    if (!key || !orderId || !Number.isFinite(amount) || amount <= 0) {
-      throw 
+const setupToken=new URLSearchParams(location.search).get('setup');
+if(setupToken){$('set
