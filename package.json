@@ -1,18 +1,23 @@
 {
   "name": "independent-pan-service-portal",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
-  "description": "Independent service portal starter with PostgreSQL and verified Razorpay payments",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=20" },
+  "description": "Independent PAN service portal with PostgreSQL and Razorpay payment verification",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  },
   "dependencies": {
+    "bcryptjs": "^2.4.3",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
     "pg": "^8.13.1",
-    "razorpay": "^2.9.5",
-"bcryptjs": "^2.4.3",
-"jsonwebtoken": "^9.0.2"
+    "razorpay": "^2.9.5"
   }
 }
