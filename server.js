@@ -176,6 +176,113 @@ app.get('/api/registration-status/:id', async (req, res) => {
   } catch (_err) { res.status(500).json({ error: 'Could not read registration status.' }); }
 });
 
+// PARTNER LOGIN API
+app.post('/api/login', async (req, res) => {
+  try {
+    if (!pool) {
+      return res.status(503).json({ error: 'Database not configured.' });
+    }
+
+    const { identity, password } = req.body || {};
+
+    if (
+      typeof identity !== 'string' ||
+      typeof password !== 'string' ||
+      !identity.trim() ||
+      !password
+    ) {
+      return res.status(400).json({
+        error: 'Mobile/email and password are required.'
+      });
+    }
+
+    if (!process.env.JWT_SECRET) {
+      return res.status(503).json({
+        error: 'Login security is not configured.'
+      });
+    }
+
+    const loginId = identity.trim();
+
+    const result = await pool.query(
+      `SELECT id, full_name, mobile, email, status, password_hash
+       FROM registrations
+       WHERE mobile = $1 OR LOWER(email) = LOWER($1)
+       LIMIT 1`,
+      [loginId]
+    );
+
+    const user = result.rows[0];
+
+    if (
+      !user ||
+      !user.password_hash ||
+      !(await bcrypt.compare(password, user.password_hash))
+    ) {
+      return res.status(401).json({
+        error: 'Mobile/email or password is incorrect.'
+      });
+    }
+
+    if (user.status !== 'ACTIVE') {
+      return res.status(403).json({
+        error: 'Your account is pending. Complete payment first.'
+      });
+    }
+
+    const token = jwt.sign(
+      { sub: user.id },
+      process.env.JWT_SECRET,
+      { expiresIn: '12h' }
+    );
+
+    return res.json({
+      success: true,
+      token,
+      user: {
+        id: user.id,
+        fullName: user.full_name,
+        mobile: user.mobile,
+        email: user.email,
+        status: user.status
+      }
+    });
+  } catch (err) {
+    console.error('Login error:', err.message);
+    return res.status(500).json({ error: 'Login failed.' });
+  }
+});
+
+// LOGGED-IN PARTNER PROFILE API
+app.get('/api/me', async (req, res) => {
+  try {
+    const auth = req.headers.authorization || '';
+    const token = auth.startsWith('Bearer ')
+      ? auth.slice(7)
+      : '';
+
+    if (!token || !process.env.JWT_SECRET) {
+      return res.status(401).json({ error: 'Please login first.' });
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    const result = await pool.query(
+      `SELECT id, full_name, mobile, email, status
+       FROM registrations WHERE id = $1 LIMIT 1`,
+      [decoded.sub]
+    );
+
+    if (!result.rows.length) {
+      return res.status(401).json({ error: 'Account not found.' });
+    }
+
+    return res.json({ user: result.rows[0] });
+  } catch (err) {
+    return res.status(401).json({ error: 'Invalid or expired login.' });
+  }
+});
+
 const port = Number(process.env.PORT) || 10000;
 initDb().then(() => {
   app.listen(port, '0.0.0.0', () => console.log(`Independent portal listening on ${port}`));
