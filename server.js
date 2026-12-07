@@ -116,11 +116,35 @@ const passwordHash = await bcrypt.hash(password, 12);
   ]
 );
     res.status(201).json({ registrationId: id, status: 'PENDING', amount: plans[plan] });
+
   } catch (err) {
-    if (err.code === '23505') return res.status(409).json({ error: 'This mobile number or email is already registered.' });
-    console.error('Registration failed:', err.message);
-    res.status(500).json({ error: 'Registration could not be saved. Please try again.' });
+    if (err.code === '23505') {
+      const constraint = String(err.constraint || '').toLowerCase();
+
+      if (constraint.includes('mobile')) {
+        return res.status(409).json({
+          error: 'This mobile number is already registered. Please use another number.'
+        });
+      }
+
+      if (constraint.includes('email')) {
+        return res.status(409).json({
+          error: 'This email is already registered. Please use another email.'
+        });
+      }
+
+      return res.status(409).json({
+        error: 'This mobile number or email is already registered.'
+      });
+    }
+
+    console.error('Registration failed:', err);
+    return res.status(500).json({
+      error: 'Registration could not be saved. Please try again.'
+    });
   }
+  
+  
 });
 
 app.post('/api/create-order', async (req, res) => {
