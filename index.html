@@ -161,8 +161,34 @@ $('payBtn').addEventListener('click',async()=>{
   const checkout=new Razorpay(options);checkout.on('payment.failed',function(response){setStatus('Payment failed: '+(response.error&&response.error.description?response.error.description:'Please try again.'),true);paymentBusy=false;$('payBtn').disabled=false;});checkout.open();
  }catch(err){setStatus(err.message||'Payment could not start.',true);paymentBusy=false;$('payBtn').disabled=false;}
 });
-$('loginForm').addEventListener('submit',async e=>{
- e.preventDefault();$('loginMessage').textContent='Login endpoint is not included in the backend details currently available. A secure password/login backend is required; do not use a client-side password check.';
+ $('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+
+  const message = $('loginMessage');
+  message.textContent = 'Logging in...';
+
+  try {
+    const response = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        identity: $('loginIdentity').value.trim(),
+        password: $('loginPassword').value
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error || 'Login failed');
+
+    sessionStorage.setItem('partnerToken', data.token);
+    $('partnerLogin').classList.add('hidden');
+    $('partnerDashboard').classList.remove('hidden');
+    $('dashWelcome').textContent = 'Welcome, ' + data.user.fullName;
+    message.textContent = '';
+  } catch (err) {
+    message.textContent = err.message;
+  }
 });
 document.querySelectorAll('.dash-tile').forEach(btn=>btn.addEventListener('click',()=>{$('serviceMessage').textContent=btn.dataset.service+' is shown in the dashboard, but its live service/API has not been connected yet.';}));
 $('logoutBtn').addEventListener('click',()=>{$('partnerDashboard').classList.add('hidden');$('partnerLogin').classList.remove('hidden');});
