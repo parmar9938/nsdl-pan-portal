@@ -6,7 +6,8 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const { Pool } = require('pg');
 const Razorpay = require('razorpay');
-
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const app = express();
 app.disable('x-powered-by');
 app.use(helmet({ contentSecurityPolicy: false }));
@@ -39,16 +40,24 @@ async function initDb() {
     payment_id VARCHAR(80) UNIQUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     activated_at TIMESTAMPTZ
-  )`);
+  )`);  await pool.query(`
+    ALTER TABLE registrations
+    ADD COLUMN IF NOT EXISTS password_hash TEXT
+  `);
 }
 
 function validRegistration(body) {
-  return body && typeof body.fullName === 'string' && body.fullName.trim().length >= 2 && body.fullName.trim().length <= 120 &&
-    typeof body.mobile === 'string' && /^[6-9]\d{9}$/.test(body.mobile) &&
-    typeof body.email === 'string' && body.email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email) &&
+  return body &&
+    typeof body.fullName === 'string' &&
+    body.fullName.trim().length >= 2 &&
+    typeof body.mobile === 'string' &&
+    /^[6-9]\d{9}$/.test(body.mobile) &&
+    typeof body.email === 'string' &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email) &&
+    typeof body.password === 'string' &&
+    body.password.length >= 8 &&
     Object.prototype.hasOwnProperty.call(plans, body.plan);
 }
-
 // Razorpay webhook requires the exact raw request body for signature verification.
 app.post('/api/razorpay-webhook', express.raw({ type: 'application/json', limit: '100kb' }), async (req, res) => {
   try {
@@ -89,9 +98,22 @@ app.post('/api/register', async (req, res) => {
     if (!pool) return res.status(503).json({ error: 'Database is not configured yet.' });
     if (!validRegistration(req.body)) return res.status(400).json({ error: 'Please check your name, mobile, email and selected plan.' });
     const id = crypto.randomUUID();
-    const { fullName, mobile, email, plan } = req.body;
-    await pool.query(`INSERT INTO registrations (id,full_name,mobile,email,plan,amount_paise)
-      VALUES ($1,$2,$3,$4,$5,$6)`, [id, fullName.trim(), mobile, email.trim().toLowerCase(), plan, plans[plan] * 100]);
+    const { fullName, mobile, email, plan, password } = req.body;
+const passwordHash = await bcrypt.hash(password, 12);
+    await pool.query(
+  `INSERT INTO registrations
+   (id, full_name, mobile, email, plan, amount_paise, password_hash)
+   VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+  [
+    id,
+    fullName.trim(),
+    mobile,
+    email.trim().toLowerCase(),
+    plan,
+    plans[plan] * 100,
+    passwordHash
+  ]
+);
     res.status(201).json({ registrationId: id, status: 'PENDING', amount: plans[plan] });
   } catch (err) {
     if (err.code === '23505') return res.status(409).json({ error: 'This mobile number or email is already registered.' });
