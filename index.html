@@ -52,6 +52,17 @@ footer{text-align:center;padding:20px;background:#263445;color:#e2e8f0;font-size
 <div class="field"><label for="fullName">Full Name *</label><input id="fullName" required minlength="2" maxlength="120" autocomplete="name" placeholder="Enter full name"></div>
 <div class="field"><label for="mobile">Mobile Number *</label><input id="mobile" required inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile"></div>
 <div class="field"><label for="email">Email / Gmail ID *</label><input id="email" type="email" required maxlength="254" placeholder="name@gmail.com"></div>
+ <div class="field">
+  <label for="regPassword">Create Password *</label>
+  <input id="regPassword" type="password" required minlength="8"
+  autocomplete="new-password" placeholder="Minimum 8 characters">
+</div>
+
+<div class="field">
+  <label for="confirmPassword">Confirm Password *</label>
+  <input id="confirmPassword" type="password" required minlength="8"
+  autocomplete="new-password" placeholder="Enter password again">
+</div>
 <div class="field"><label for="plan">Selected Plan *</label><select id="plan" required><option value="">Choose plan</option><option value="Retailer">Retailer</option><option value="Distributor">Distributor</option><option value="Super Distributor">Super Distributor</option></select></div>
 <div class="field"><label for="amount">Registration Amount</label><input id="amount" readonly placeholder="Select a plan"></div>
 <div class="field full"><label><input type="checkbox" id="consent" required style="width:auto"> I agree to the Terms, Privacy Policy and Refund Policy.</label><div class="hint">Registration uses your name, mobile, email and selected plan. KYC must be completed through an authorized provider when required.</div></div>
@@ -89,7 +100,17 @@ $('regForm').addEventListener('submit',async e=>{
  e.preventDefault();const plan=$('plan').value;if(!prices[plan])return;
  $('registerBtn').disabled=true;$('registerBtn').textContent='Saving registration…';
  try{
-  const response=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullName:$('fullName').value.trim(),mobile:$('mobile').value.trim(),email:$('email').value.trim(),plan})});
+  const response=await fetch('/api/register',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({
+    fullName:$('fullName').value.trim(),
+    mobile:$('mobile').value.trim(),
+    email:$('email').value.trim(),
+    plan,
+    password:$('regPassword').value
+  })
+});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'Registration could not be saved.');
   selectedRegistration=data.registrationId||data.id;
