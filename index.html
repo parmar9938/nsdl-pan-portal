@@ -172,7 +172,7 @@ $('payBtn').addEventListener('click',async()=>{
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        identity: $('loginIdentity').value.trim(),
+        identifier: $('#loginIdentity').value.trim(),
         password: $('loginPassword').value
       })
     });
