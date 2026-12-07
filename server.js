@@ -1,567 +1,302 @@
 'use strict';
-
 require('dotenv').config();
 
-const crypto = require('crypto');
-const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const nodemailer = require('nodemailer');
+const path = require('path');
 
 const app = express();
-const PORT = Number(process.env.PORT) || 10000;
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const PORT = Number(process.env.PORT || 3000);
+const JWT_SECRET = process.env.JWT_SECRET;
+const DATABASE_URL = process.env.DATABASE_URL;
+const ADMIN_PHONE = process.env.ADMIN_PHONE || '9893672364';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const SITE_URL = (process.env.SITE_URL || '').replace(/\/+$/, '');
+
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+  console.error('FATAL: Set JWT_SECRET in Render (at least 32 characters).');
+  process.exit(1);
+}
+if (!DATABASE_URL) {
+  console.error('FATAL: Set DATABASE_URL to your Render PostgreSQL Internal Database URL.');
+  process.exit(1);
+}
+if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 12) {
+  console.error('FATAL: Set a strong ADMIN_PASSWORD (at least 12 characters) in Render.');
+  process.exit(1);
+}
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use(express.json({ limit: '30kb' }));
+app.use(express.urlencoded({ extended: false, limit: '10kb' }));
+
+const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 100, standardHeaders: 'draft-7', legacyHeaders: false });
+app.use('/api', limiter);
+app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: 'draft-7', legacyHeaders: false }));
+
+const pool = new Pool({
+  connectionString: DATABASE_URL,
+  ssl: process.env.DATABASE_SSL === 'disable' ? false : { rejectUnauthorized: false },
+  max: 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000
+});
 
 const PLANS = Object.freeze({
-  Retailer: 99,
-  Distributor: 199,
-  'Super Distributor': 299
+  RETAILER: { title: 'Retailer', amount: 99 },
+  DISTRIBUTOR: { title: 'Distributor', amount: 199 },
+  SUPER_DISTRIBUTOR: { title: 'Super Distributor', amount: 299 }
 });
 
-const pool = process.env.DATABASE_URL
-  ? new Pool({
-      connectionString: process.env.DATABASE_URL,
-      ssl: IS_PRODUCTION ? { rejectUnauthorized: false } : false,
-      max: 5,
-      idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 10000
-    })
-  : null;
-
-const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 60,
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  message: { error: 'Too many requests. Please try again later.' }
-});
-
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 8,
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  message: { error: 'Too many login attempts. Please try again after 15 minutes.' }
-});
-
-app.use(helmet({ contentSecurityPolicy: false }));
-app.use('/api', apiLimiter);
-app.use(express.json({ limit: '20kb' }));
-
-function getJwtSecret() {
-  const secret = process.env.JWT_SECRET;
-  if (!secret || secret.length < 32) {
-    throw new Error('JWT_SECRET must be configured with at least 32 characters.');
-  }
-  return secret;
-}
-
-function signToken(payload, expiresIn = '12h') {
-  return jwt.sign(payload, getJwtSecret(), { expiresIn });
-}
-
-function hashToken(token) {
-  return crypto.createHash('sha256').update(token).digest('hex');
-}
-
-function safeStringEqual(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string') return false;
-  const aa = Buffer.from(a);
-  const bb = Buffer.from(b);
-  return aa.length === bb.length && crypto.timingSafeEqual(aa, bb);
-}
-
-function getMailer() {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, EMAIL_FROM } = process.env;
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !EMAIL_FROM) return null;
-
-  return nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT) || 587,
-    secure: Number(SMTP_PORT) === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS }
+let mailer = null;
+if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
+  mailer = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: String(process.env.SMTP_SECURE || 'false') === 'true',
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
   });
-}
-
-async function sendActivationEmail({ email, fullName, loginId, setupUrl }) {
-  const transporter = getMailer();
-  if (!transporter) {
-    console.warn('SMTP is not configured; activation email was not sent.');
-    return false;
-  }
-
-  await transporter.sendMail({
-    from: process.env.EMAIL_FROM,
-    to: email,
-    subject: 'NSDL Pan Service Portal – Account Activated',
-    text: `नमस्ते ${fullName}!
-
-आपकी ID सफलतापूर्वक Activate हो गई है।
-
-Login ID: ${loginId}
-Password: सुरक्षित तरीके से सेट करने का लिंक: ${setupUrl}
-Status: ACTIVE
-
-अब आप पोर्टल पर Login कर सकते हैं।
-
-धन्यवाद!
-NSDL Pan Service Portal`,
-    html: `
-      <div style="font-family:Arial,sans-serif;line-height:1.7;color:#202938;max-width:600px">
-        <h2 style="color:#123b83">NSDL Pan Service Portal – Account Activated</h2>
-        <p>नमस्ते ${escapeHtml(fullName)}!</p>
-        <p>आपकी ID सफलतापूर्वक Activate हो गई है।</p>
-        <p><b>Login ID:</b> ${escapeHtml(loginId)}<br>
-        <b>Password:</b> सुरक्षित तरीके से सेट करने के लिए नीचे दिए गए लिंक पर क्लिक करें।<br>
-        <b>Status:</b> ACTIVE</p>
-        <p><a href="${escapeHtml(setupUrl)}" style="display:inline-block;background:#1769d2;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none">Set Password</a></p>
-        <p>यह लिंक 24 घंटे तक मान्य है।</p>
-        <p>अब आप पोर्टल पर Login कर सकते हैं।</p>
-        <p>धन्यवाद!<br>NSDL Pan Service Portal</p>
-      </div>`
-  });
-
-  return true;
-}
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, ch => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[ch]);
-}
-
-function requireAdmin(req, res, next) {
-  try {
-    const auth = req.get('authorization') || '';
-    const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-    if (!token) return res.status(401).json({ error: 'Admin login required.' });
-
-    const decoded = jwt.verify(token, getJwtSecret());
-    if (decoded.role !== 'admin') return res.status(403).json({ error: 'Admin access required.' });
-
-    req.admin = decoded;
-    next();
-  } catch (_error) {
-    return res.status(401).json({ error: 'Admin login expired. Please login again.' });
-  }
-}
-
-function requireUser(req, res, next) {
-  try {
-    const auth = req.get('authorization') || '';
-    const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-    if (!token) return res.status(401).json({ error: 'Please login first.' });
-
-    const decoded = jwt.verify(token, getJwtSecret());
-    if (decoded.role !== 'user' || !decoded.sub) {
-      return res.status(401).json({ error: 'Invalid user login.' });
-    }
-    req.userId = decoded.sub;
-    next();
-  } catch (_error) {
-    return res.status(401).json({ error: 'Login expired. Please login again.' });
-  }
 }
 
 async function initDb() {
-  if (!pool) throw new Error('DATABASE_URL is not configured.');
-
   await pool.query(`
     CREATE TABLE IF NOT EXISTS registrations (
-      id UUID PRIMARY KEY,
-      full_name VARCHAR(120) NOT NULL,
+      id BIGSERIAL PRIMARY KEY,
+      name VARCHAR(100) NOT NULL,
       mobile VARCHAR(10) NOT NULL UNIQUE,
-      email VARCHAR(254) NOT NULL UNIQUE,
+      email VARCHAR(254) NOT NULL,
       plan VARCHAR(30) NOT NULL,
-      amount_paise INTEGER NOT NULL,
-      status VARCHAR(20) NOT NULL DEFAULT 'PENDING'
-        CHECK (status IN ('PENDING', 'ACTIVE')),
-      payment_status VARCHAR(20) NOT NULL DEFAULT 'NOT_SUBMITTED',
-      utr VARCHAR(40) UNIQUE,
-      payment_submitted_at TIMESTAMPTZ,
-      reviewed_at TIMESTAMPTZ,
-      reviewed_by VARCHAR(10),
+      amount INTEGER NOT NULL,
+      utr VARCHAR(40) NOT NULL UNIQUE,
+      payment_status VARCHAR(12) NOT NULL DEFAULT 'PENDING'
+        CHECK (payment_status IN ('PENDING','APPROVED','REJECTED')),
+      status VARCHAR(12) NOT NULL DEFAULT 'PENDING'
+        CHECK (status IN ('PENDING','ACTIVE','REJECTED')),
       password_hash TEXT,
-      setup_token_hash VARCHAR(64),
+      setup_token_hash TEXT,
       setup_token_expires TIMESTAMPTZ,
+      activated_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      activated_at TIMESTAMPTZ
-    )
-  `);
-
-  await pool.query(`
-    ALTER TABLE registrations
-      ADD COLUMN IF NOT EXISTS payment_status VARCHAR(20) NOT NULL DEFAULT 'NOT_SUBMITTED',
-      ADD COLUMN IF NOT EXISTS utr VARCHAR(40),
-      ADD COLUMN IF NOT EXISTS payment_submitted_at TIMESTAMPTZ,
-      ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ,
-      ADD COLUMN IF NOT EXISTS reviewed_by VARCHAR(10),
-      ADD COLUMN IF NOT EXISTS setup_token_hash VARCHAR(64),
-      ADD COLUMN IF NOT EXISTS setup_token_expires TIMESTAMPTZ
-  `);
-
-  await pool.query(`
-    CREATE UNIQUE INDEX IF NOT EXISTS registrations_utr_uidx
-    ON registrations(utr) WHERE utr IS NOT NULL
-  `);
-  await pool.query(`
-    CREATE UNIQUE INDEX IF NOT EXISTS registrations_setup_token_hash_uidx
-    ON registrations(setup_token_hash) WHERE setup_token_hash IS NOT NULL
+      reviewed_at TIMESTAMPTZ
+    );
+    ALTER TABLE registrations ADD COLUMN IF NOT EXISTS utr VARCHAR(40);
+    ALTER TABLE registrations ADD COLUMN IF NOT EXISTS payment_status VARCHAR(12) NOT NULL DEFAULT 'PENDING';
+    ALTER TABLE registrations ADD COLUMN IF NOT EXISTS setup_token_hash TEXT;
+    ALTER TABLE registrations ADD COLUMN IF NOT EXISTS setup_token_expires TIMESTAMPTZ;
+    ALTER TABLE registrations ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
+    ALTER TABLE registrations DROP CONSTRAINT IF EXISTS registrations_status_check;
+    ALTER TABLE registrations ADD CONSTRAINT registrations_status_check
+      CHECK (status IN ('PENDING','ACTIVE','REJECTED'));
+    ALTER TABLE registrations DROP CONSTRAINT IF EXISTS registrations_payment_status_check;
+    ALTER TABLE registrations ADD CONSTRAINT registrations_payment_status_check
+      CHECK (payment_status IN ('PENDING','APPROVED','REJECTED'));
+    CREATE UNIQUE INDEX IF NOT EXISTS registrations_utr_unique_idx
+      ON registrations(utr) WHERE utr IS NOT NULL;
+    CREATE INDEX IF NOT EXISTS registrations_status_created_idx
+      ON registrations(status, created_at DESC);
   `);
 }
 
-function validRegistration(body) {
-  if (!body || typeof body !== 'object') return false;
-  const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
-  const mobile = typeof body.mobile === 'string' ? body.mobile.trim() : '';
-  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
-  return fullName.length >= 2 &&
-    fullName.length <= 120 &&
-    /^[6-9]\d{9}$/.test(mobile) &&
-    email.length <= 254 &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
-    Object.prototype.hasOwnProperty.call(PLANS, body.plan);
+function signToken(payload, expiresIn = '12h') {
+  return jwt.sign(payload, JWT_SECRET, { expiresIn, issuer: 'independent-pan-service-portal' });
+}
+function auth(requiredRole) {
+  return (req, res, next) => {
+    const header = req.headers.authorization || '';
+    const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+    if (!token) return res.status(401).json({ error: 'Login required.' });
+    try {
+      const data = jwt.verify(token, JWT_SECRET, { issuer: 'independent-pan-service-portal' });
+      if (requiredRole && data.role !== requiredRole) return res.status(403).json({ error: 'Not allowed.' });
+      req.user = data;
+      next();
+    } catch {
+      return res.status(401).json({ error: 'Session expired. Please login again.' });
+    }
+  };
+}
+function cleanString(value, max) {
+  return typeof value === 'string' ? value.trim().slice(0, max) : '';
+}
+function makeLoginId(mobile) { return `ES${mobile}`; }
+function tokenHash(token) { return crypto.createHash('sha256').update(token).digest('hex'); }
+
+async function sendActivationEmail(reg) {
+  if (!mailer || !SITE_URL) {
+    console.warn('SMTP not configured or SITE_URL missing; activation email not sent for', reg.mobile);
+    return false;
+  }
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const expires = new Date(Date.now() + 60 * 60 * 1000);
+  await pool.query(
+    'UPDATE registrations SET setup_token_hash=$1, setup_token_expires=$2 WHERE id=$3',
+    [tokenHash(rawToken), expires, reg.id]
+  );
+  const link = `${SITE_URL}/?setup=${encodeURIComponent(rawToken)}`;
+  await mailer.sendMail({
+    from: process.env.MAIL_FROM || process.env.SMTP_USER,
+    to: reg.email,
+    subject: 'NSDL Pan Service Portal – Account Activated',
+    text: `नमस्ते!\nआपकी ID सफलतापूर्वक Activate हो गई है।\nLogin ID: ${makeLoginId(reg.mobile)}\nPassword: सुरक्षित तरीके से सेट करने का लिंक\nStatus: ACTIVE\nअब आप पोर्टल पर Login कर सकते हैं।\n\nअपना पासवर्ड सुरक्षित रूप से सेट करने के लिए यह लिंक खोलें (1 घंटे तक मान्य):\n${link}\n\nयह स्वतंत्र सेवा पोर्टल है; यह NSDL/Protean या किसी सरकारी प्राधिकरण से संबद्ध नहीं है।`,
+    html: `<p>नमस्ते!</p><p>आपकी ID सफलतापूर्वक Activate हो गई है।</p><p>Login ID: <b>${makeLoginId(reg.mobile)}</b><br>Password: सुरक्षित तरीके से सेट करने का लिंक<br>Status: ACTIVE</p><p>अब आप पोर्टल पर Login कर सकते हैं।</p><p><a href="${link}">पासवर्ड सेट करें</a> (यह लिंक 1 घंटे तक मान्य है)।</p><p>यह स्वतंत्र सेवा पोर्टल है; NSDL/Protean या किसी सरकारी प्राधिकरण से संबद्ध नहीं है।</p>`
+  });
+  return true;
 }
 
 app.get('/api/health', async (_req, res) => {
-  try {
-    if (!pool) return res.status(503).json({ ok: false, database: 'not_configured' });
-    await pool.query('SELECT 1');
-    return res.json({
-      ok: true,
-      database: 'connected',
-      paymentMethod: 'PhonePe QR - manual verification',
-      emailConfigured: Boolean(getMailer())
-    });
-  } catch (_error) {
-    return res.status(503).json({ ok: false, database: 'unavailable' });
-  }
+  try { await pool.query('SELECT 1'); res.json({ ok: true, database: 'connected' }); }
+  catch { res.status(503).json({ ok: false, database: 'disconnected' }); }
 });
 
 app.post('/api/register', async (req, res) => {
   try {
-    if (!pool) return res.status(503).json({ error: 'Database is not configured.' });
-    if (!validRegistration(req.body)) {
-      return res.status(400).json({ error: 'कृपया नाम, मोबाइल, Gmail और सही प्लान जाँचें।' });
-    }
-
-    const fullName = req.body.fullName.trim();
-    const mobile = req.body.mobile.trim();
-    const email = req.body.email.trim().toLowerCase();
-    const plan = req.body.plan;
-    const id = crypto.randomUUID();
-
-    await pool.query(
-      `INSERT INTO registrations
-       (id, full_name, mobile, email, plan, amount_paise)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [id, fullName, mobile, email, plan, PLANS[plan] * 100]
-    );
-
-    return res.status(201).json({
-      registrationId: id,
-      loginId: `ES${mobile}`,
-      status: 'PENDING',
-      paymentStatus: 'NOT_SUBMITTED',
-      amount: PLANS[plan]
-    });
-  } catch (error) {
-    if (error.code === '23505') {
-      const constraint = String(error.constraint || '').toLowerCase();
-      if (constraint.includes('mobile')) return res.status(409).json({ error: 'यह मोबाइल नंबर पहले से रजिस्टर है।' });
-      if (constraint.includes('email')) return res.status(409).json({ error: 'यह Gmail पहले से रजिस्टर है।' });
-      return res.status(409).json({ error: 'मोबाइल नंबर या Gmail पहले से रजिस्टर है।' });
-    }
-    console.error('Registration error:', error.message);
-    return res.status(500).json({ error: 'Registration save नहीं हो पाया। फिर कोशिश करें।' });
-  }
-});
-
-app.post('/api/payment/submit', async (req, res) => {
-  try {
-    if (!pool) return res.status(503).json({ error: 'Database is not configured.' });
-    const { registrationId, utr } = req.body || {};
-    if (typeof registrationId !== 'string' || !/^[0-9a-f-]{36}$/i.test(registrationId)) {
-      return res.status(400).json({ error: 'Registration सही नहीं है।' });
-    }
-    if (typeof utr !== 'string' || !/^[a-zA-Z0-9]{6,40}$/.test(utr.trim())) {
-      return res.status(400).json({ error: 'कृपया सही UTR / Transaction ID डालें (6 से 40 अक्षर/अंक)।' });
-    }
-
+    const name = cleanString(req.body.name, 100);
+    const mobile = cleanString(req.body.mobile, 10);
+    const email = cleanString(req.body.email, 254).toLowerCase();
+    const plan = cleanString(req.body.plan, 30).toUpperCase();
+    const utr = cleanString(req.body.utr, 40).replace(/\s+/g, '').toUpperCase();
+    if (name.length < 2) return res.status(400).json({ error: 'पूरा नाम दर्ज करें।' });
+    if (!/^[6-9]\d{9}$/.test(mobile)) return res.status(400).json({ error: 'सही 10 अंकों का मोबाइल नंबर दर्ज करें।' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'सही ईमेल दर्ज करें।' });
+    if (!PLANS[plan]) return res.status(400).json({ error: 'सही प्लान चुनें।' });
+    if (!/^[A-Z0-9-]{8,40}$/.test(utr)) return res.status(400).json({ error: 'सही UTR / Transaction ID दर्ज करें (कम से कम 8 अक्षर)।' });
+    const amount = PLANS[plan].amount;
     const result = await pool.query(
-      `UPDATE registrations
-       SET utr = $1, payment_status = 'SUBMITTED', payment_submitted_at = NOW()
-       WHERE id = $2 AND status = 'PENDING' AND payment_status IN ('NOT_SUBMITTED','REJECTED')
-       RETURNING id`,
-      [utr.trim(), registrationId]
+      `INSERT INTO registrations(name,mobile,email,plan,amount,utr)
+       VALUES($1,$2,$3,$4,$5,$6)
+       RETURNING id,name,mobile,email,plan,amount,utr,status,payment_status,created_at`,
+      [name, mobile, email, plan, amount, utr]
     );
-    if (!result.rowCount) {
-      return res.status(409).json({ error: 'Payment submit नहीं हुआ। Registration जाँचें या Admin से संपर्क करें।' });
-    }
-    return res.json({ success: true, status: 'PENDING', paymentStatus: 'SUBMITTED', message: 'UTR जमा हो गया है। Admin भुगतान जाँचकर ID Activate करेगा।' });
-  } catch (error) {
-    if (error.code === '23505') return res.status(409).json({ error: 'यह UTR पहले जमा किया जा चुका है।' });
-    console.error('Payment submit error:', error.message);
-    return res.status(500).json({ error: 'UTR जमा नहीं हो पाया।' });
+    res.status(201).json({
+      message: 'रजिस्ट्रेशन जमा हो गया है। पेमेंट सत्यापन के बाद Admin आपकी ID Activate करेगा।',
+      registration: result.rows[0],
+      loginId: makeLoginId(mobile)
+    });
+  } catch (err) {
+    if (err.code === '23505') return res.status(409).json({ error: 'यह मोबाइल नंबर या UTR पहले से दर्ज है। Admin से संपर्क करें।' });
+    console.error('register error:', err.message);
+    res.status(500).json({ error: 'रजिस्ट्रेशन अभी पूरा नहीं हो पाया। कृपया बाद में प्रयास करें।' });
   }
 });
 
-app.post('/api/admin/login', loginLimiter, (req, res) => {
-  const { phone, password } = req.body || {};
-  const adminPhone = process.env.ADMIN_PHONE;
-  const adminPassword = process.env.ADMIN_PASSWORD;
-
-  if (!adminPhone || !adminPassword || !phone || !password) {
-    return res.status(503).json({ error: 'Admin login environment variables configure नहीं हैं।' });
+app.post('/api/auth/login', async (req, res) => {
+  const loginId = cleanString(req.body.loginId, 20).toUpperCase();
+  const password = typeof req.body.password === 'string' ? req.body.password : '';
+  const mobile = loginId.startsWith('ES') ? loginId.slice(2) : '';
+  if (!/^[6-9]\d{9}$/.test(mobile) || !password) return res.status(400).json({ error: 'Login ID और password जाँचें।' });
+  try {
+    const result = await pool.query('SELECT id,name,mobile,email,plan,status,password_hash FROM registrations WHERE mobile=$1', [mobile]);
+    const user = result.rows[0];
+    if (!user || user.status !== 'ACTIVE' || !user.password_hash) return res.status(401).json({ error: 'ID अभी Active नहीं है या password सेट नहीं है।' });
+    if (!(await bcrypt.compare(password, user.password_hash))) return res.status(401).json({ error: 'Login ID या password गलत है।' });
+    const token = signToken({ sub: String(user.id), role: 'user', mobile: user.mobile });
+    res.json({ token, user: { name: user.name, loginId: makeLoginId(user.mobile), email: user.email, plan: PLANS[user.plan]?.title || user.plan, status: user.status } });
+  } catch (err) {
+    console.error('login error:', err.message);
+    res.status(500).json({ error: 'Login अभी उपलब्ध नहीं है।' });
   }
-  if (!safeStringEqual(String(phone).trim(), adminPhone) ||
-      !safeStringEqual(String(password), adminPassword)) {
+});
+
+app.post('/api/auth/set-password', async (req, res) => {
+  const token = cleanString(req.body.token, 128);
+  const password = typeof req.body.password === 'string' ? req.body.password : '';
+  if (!/^[a-f0-9]{64}$/i.test(token)) return res.status(400).json({ error: 'Password setup link गलत है।' });
+  if (password.length < 8 || password.length > 72) return res.status(400).json({ error: 'Password कम से कम 8 और अधिकतम 72 अक्षरों का होना चाहिए।' });
+  try {
+    const result = await pool.query(
+      'SELECT id FROM registrations WHERE setup_token_hash=$1 AND setup_token_expires > NOW() AND status=$2',
+      [tokenHash(token), 'ACTIVE']
+    );
+    if (!result.rowCount) return res.status(400).json({ error: 'यह लिंक expire हो गया है या इस्तेमाल हो चुका है। Admin से नया link भेजने को कहें।' });
+    const hash = await bcrypt.hash(password, 12);
+    await pool.query(
+      'UPDATE registrations SET password_hash=$1, setup_token_hash=NULL, setup_token_expires=NULL WHERE id=$2',
+      [hash, result.rows[0].id]
+    );
+    res.json({ message: 'Password सेट हो गया। अब ES + मोबाइल नंबर से Login करें।' });
+  } catch (err) {
+    console.error('set password error:', err.message);
+    res.status(500).json({ error: 'Password सेट नहीं हो पाया।' });
+  }
+});
+
+app.post('/api/admin/login', async (req, res) => {
+  const phone = cleanString(req.body.phone, 20);
+  const password = typeof req.body.password === 'string' ? req.body.password : '';
+  if (phone !== ADMIN_PHONE || !password || password !== ADMIN_PASSWORD) {
     return res.status(401).json({ error: 'Admin mobile या password गलत है।' });
   }
-
-  try {
-    const token = signToken({ sub: 'admin', role: 'admin', phone: adminPhone }, '8h');
-    return res.json({ success: true, token });
-  } catch (error) {
-    console.error('Admin token error:', error.message);
-    return res.status(503).json({ error: 'JWT_SECRET configure करें।' });
-  }
+  res.json({ token: signToken({ sub: 'admin', role: 'admin' }, '4h') });
 });
 
-app.get('/api/admin/payments', requireAdmin, async (_req, res) => {
+app.get('/api/admin/registrations', auth('admin'), async (_req, res) => {
   try {
     const result = await pool.query(
-      `SELECT id, full_name, mobile, email, plan, amount_paise,
-              status, payment_status, utr, payment_submitted_at, created_at
-       FROM registrations
-       WHERE payment_status = 'SUBMITTED'
-       ORDER BY payment_submitted_at ASC
-       LIMIT 200`
+      `SELECT id,name,mobile,email,plan,amount,utr,payment_status,status,created_at
+       FROM registrations ORDER BY created_at DESC LIMIT 200`
     );
-    return res.json({
-      payments: result.rows.map(row => ({
-        id: row.id,
-        fullName: row.full_name,
-        mobile: row.mobile,
-        loginId: `ES${row.mobile}`,
-        email: row.email,
-        plan: row.plan,
-        amount: row.amount_paise / 100,
-        status: row.status,
-        paymentStatus: row.payment_status,
-        utr: row.utr,
-        submittedAt: row.payment_submitted_at
-      }))
-    });
-  } catch (error) {
-    console.error('Admin list error:', error.message);
-    return res.status(500).json({ error: 'Payments list नहीं खुल सकी।' });
+    res.json({ registrations: result.rows });
+  } catch (err) {
+    console.error('admin list error:', err.message);
+    res.status(500).json({ error: 'रिकॉर्ड लोड नहीं हुए।' });
   }
 });
 
-app.post('/api/admin/approve/:id', requireAdmin, async (req, res) => {
-  const client = await pool.connect();
-  let emailDetails = null;
+app.post('/api/admin/registrations/:id/review', auth('admin'), async (req, res) => {
+  const id = Number(req.params.id);
+  const decision = cleanString(req.body.decision, 10).toUpperCase();
+  if (!Number.isSafeInteger(id) || id <= 0 || !['APPROVE','REJECT'].includes(decision)) {
+    return res.status(400).json({ error: 'Invalid review request.' });
+  }
   try {
-    await client.query('BEGIN');
-    const found = await client.query(
-      `SELECT id, full_name, mobile, email, status, payment_status
-       FROM registrations WHERE id = $1 FOR UPDATE`,
-      [req.params.id]
-    );
-    const user = found.rows[0];
-
-    if (!user || user.status !== 'PENDING' || user.payment_status !== 'SUBMITTED') {
-      await client.query('ROLLBACK');
-      return res.status(409).json({ error: 'यह registration approval के लिए उपलब्ध नहीं है।' });
+    const found = await pool.query('SELECT * FROM registrations WHERE id=$1', [id]);
+    const reg = found.rows[0];
+    if (!reg) return res.status(404).json({ error: 'Registration नहीं मिला।' });
+    if (reg.status !== 'PENDING') return res.status(409).json({ error: 'इस आवेदन पर पहले ही कार्रवाई हो चुकी है।' });
+    if (decision === 'REJECT') {
+      await pool.query(
+        `UPDATE registrations SET status='REJECTED',payment_status='REJECTED',reviewed_at=NOW() WHERE id=$1`,
+        [id]
+      );
+      return res.json({ message: 'आवेदन Reject कर दिया गया।' });
     }
-
-    const rawToken = crypto.randomBytes(32).toString('hex');
-    const tokenHash = hashToken(rawToken);
-    await client.query(
-      `UPDATE registrations
-       SET status = 'ACTIVE',
-           payment_status = 'APPROVED',
-           reviewed_at = NOW(),
-           reviewed_by = $2,
-           activated_at = NOW(),
-           setup_token_hash = $3,
-           setup_token_expires = NOW() + INTERVAL '24 hours'
-       WHERE id = $1`,
-      [user.id, process.env.ADMIN_PHONE || null, tokenHash]
+    // IMPORTANT: Admin must first verify the UTR in the actual PhonePe/bank merchant record.
+    await pool.query(
+      `UPDATE registrations SET status='ACTIVE',payment_status='APPROVED',activated_at=NOW(),reviewed_at=NOW() WHERE id=$1`,
+      [id]
     );
-    await client.query('COMMIT');
-
-    const baseUrl = (process.env.APP_BASE_URL || '').replace(/\/+$/, '');
-    if (!baseUrl.startsWith('https://') && IS_PRODUCTION) {
-      console.warn('APP_BASE_URL should be an https:// URL.');
-    }
-    const setupUrl = `${baseUrl || 'http://localhost:10000'}/?setup=${rawToken}`;
-    emailDetails = {
-      email: user.email,
-      fullName: user.full_name,
-      loginId: `ES${user.mobile}`,
-      setupUrl
-    };
-
     let emailSent = false;
-    try {
-      emailSent = await sendActivationEmail(emailDetails);
-    } catch (mailError) {
-      console.error('Activation email error:', mailError.message);
-    }
-
-    return res.json({
-      success: true,
-      status: 'ACTIVE',
-      loginId: emailDetails.loginId,
-      emailSent,
-      message: emailSent
-        ? 'Payment approved, account activated and email sent.'
-        : 'Account activated. Email was not sent; check SMTP settings and use resend setup link.'
+    try { emailSent = await sendActivationEmail(reg); }
+    catch (mailErr) { console.error('activation email error:', mailErr.message); }
+    res.json({
+      message: emailSent ? 'ID Active हो गई और activation email भेज दिया गया।' : 'ID Active हो गई, लेकिन email नहीं भेजा गया। Render में SMTP settings जाँचें।',
+      emailSent
     });
-  } catch (error) {
-    try { await client.query('ROLLBACK'); } catch (_e) {}
-    console.error('Approval error:', error.message);
-    return res.status(500).json({ error: 'Approval पूरा नहीं हो पाया।' });
-  } finally {
-    client.release();
+  } catch (err) {
+    console.error('review error:', err.message);
+    res.status(500).json({ error: 'Review पूरा नहीं हो पाया।' });
   }
 });
 
-app.post('/api/admin/resend-setup/:id', requireAdmin, async (req, res) => {
-  try {
-    const rawToken = crypto.randomBytes(32).toString('hex');
-    const result = await pool.query(
-      `UPDATE registrations
-       SET setup_token_hash = $1, setup_token_expires = NOW() + INTERVAL '24 hours'
-       WHERE id = $2 AND status = 'ACTIVE' AND password_hash IS NULL
-       RETURNING full_name, mobile, email`,
-      [hashToken(rawToken), req.params.id]
-    );
-    const user = result.rows[0];
-    if (!user) return res.status(404).json({ error: 'Password setup pending account नहीं मिला।' });
+app.use(express.static(path.join(__dirname, 'public')));
+app.get('*', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
-    const baseUrl = (process.env.APP_BASE_URL || '').replace(/\/+$/, '');
-    const setupUrl = `${baseUrl || 'http://localhost:10000'}/?setup=${rawToken}`;
-    const emailSent = await sendActivationEmail({
-      email: user.email,
-      fullName: user.full_name,
-      loginId: `ES${user.mobile}`,
-      setupUrl
-    });
-    return res.json({ success: true, emailSent });
-  } catch (error) {
-    console.error('Resend setup error:', error.message);
-    return res.status(500).json({ error: 'Setup email दोबारा नहीं भेजा जा सका।' });
-  }
+initDb().then(() => {
+  app.listen(PORT, () => console.log(`PAN service portal running on port ${PORT}`));
+}).catch(err => {
+  console.error('Database initialization failed:', err.message);
+  process.exit(1);
 });
 
-app.post('/api/password/set', async (req, res) => {
-  try {
-    const { token, password } = req.body || {};
-    if (typeof token !== 'string' || !/^[a-f0-9]{64}$/i.test(token) ||
-        typeof password !== 'string' || password.length < 8 || password.length > 72) {
-      return res.status(400).json({ error: 'Valid setup link और कम से कम 8 अक्षर का password डालें।' });
-    }
-
-    const passwordHash = await bcrypt.hash(password, 12);
-    const result = await pool.query(
-      `UPDATE registrations
-       SET password_hash = $1, setup_token_hash = NULL, setup_token_expires = NULL
-       WHERE setup_token_hash = $2
-         AND setup_token_expires > NOW()
-         AND status = 'ACTIVE'
-       RETURNING mobile`,
-      [passwordHash, hashToken(token)]
-    );
-    if (!result.rowCount) return res.status(400).json({ error: 'Password link गलत या expire हो चुका है। Admin से नया link मँगाएँ।' });
-    return res.json({ success: true, loginId: `ES${result.rows[0].mobile}`, message: 'Password set हो गया। अब Login करें।' });
-  } catch (error) {
-    console.error('Set password error:', error.message);
-    return res.status(500).json({ error: 'Password set नहीं हो पाया।' });
-  }
+process.on('SIGTERM', async () => {
+  await pool.end();
+  process.exit(0);
 });
-
-app.post('/api/login', loginLimiter, async (req, res) => {
-  try {
-    const { identity, password } = req.body || {};
-    if (typeof identity !== 'string' || typeof password !== 'string' ||
-        !identity.trim() || !password || password.length > 72) {
-      return res.status(400).json({ error: 'Login ID / mobile / email और password डालें।' });
-    }
-
-    const rawIdentity = identity.trim();
-    const mobileIdentity = rawIdentity.startsWith('ES') ? rawIdentity.slice(2) : rawIdentity;
-    const result = await pool.query(
-      `SELECT id, full_name, mobile, email, status, password_hash, plan
-       FROM registrations
-       WHERE mobile = $1 OR LOWER(email) = LOWER($1)
-       LIMIT 1`,
-      [mobileIdentity]
-    );
-    const user = result.rows[0];
-
-    if (!user || !user.password_hash || !(await bcrypt.compare(password, user.password_hash))) {
-      return res.status(401).json({ error: 'Login ID / password गलत है।' });
-    }
-    if (user.status !== 'ACTIVE') {
-      return res.status(403).json({ error: 'आपका account अभी Pending है। Admin approval का इंतजार करें।' });
-    }
-
-    const token = signToken({ sub: user.id, role: 'user' });
-    return res.json({
-      success: true,
-      token,
-      user: {
-        id: user.id,
-        fullName: user.full_name,
-        mobile: user.mobile,
-        loginId: `ES${user.mobile}`,
-        email: user.email,
-        status: user.status,
-        plan: user.plan
-      }
-    });
-  } catch (error) {
-    console.error('Login error:', error.message);
-    return res.status(500).json({ error: 'Login failed. फिर कोशिश करें।' });
-  }
-});
-
-app.get('/api/me', requireUser, async (req, res) => {
-  try {
-    const result = await pool.query(
-      `SELECT id, full_name, mobile, email, status, plan
-       FROM registrations WHERE id = $1 LIMIT 1`,
-      [req.userId]
-    );
-    const user = result.rows[0];
-    if (!user || user.status !== 'ACTIVE') return res.status(401).json({ error: 'Account inactive है।' });
-    return res.json({
-      user: {
-        id: user.id,
-        fullName: user.full_name,
-        mobile: user.mobile,
-        loginId: `ES${user.mobile}`,
-        email: user.email,
-        status: user.status,
-        plan: user.plan
-      }
-    });
-  } catch (error) {
-    console.error('Profile error:', error.message);
-    return res.status(500).json({ error: 'Profile load नहीं हो पाई।' });
-  }
-});
-
-// Never expose source files, environment files, or repository metadata.
-app.use((req, res, next) => {
-  const blocked = ['/server.js', '/package.json', '/package-lock.json',
