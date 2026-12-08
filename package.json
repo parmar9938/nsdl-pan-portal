@@ -1,14 +1,13 @@
 {
   "name": "independent-pan-service-portal",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Independent partner registration portal with manual PhonePe QR payment review",
   "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
   "engines": {
     "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
